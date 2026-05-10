@@ -2,7 +2,10 @@ import logging
 from datetime import datetime, timezone
 
 import pandas as pd
-import pandas_ta as ta
+import ta
+import ta.momentum
+import ta.trend
+import ta.volatility
 import yfinance as yf
 
 logger = logging.getLogger(__name__)
@@ -27,38 +30,36 @@ def _ohlcv_to_records(df: pd.DataFrame) -> list[dict]:
     ).to_dict(orient="records")
 
 
+def _last(series: pd.Series):
+    val = series.iloc[-1]
+    return round(float(val), 6) if pd.notna(val) else None
+
+
 def _calc_indicators(df: pd.DataFrame) -> dict:
     """Calculate all technical indicators and return the latest values."""
-    df = df.copy()
+    close = df["Close"]
+    high = df["High"]
+    low = df["Low"]
+    volume = df["Volume"]
 
-    df.ta.ema(length=20, append=True)
-    df.ta.ema(length=50, append=True)
-    df.ta.macd(append=True)
-    df.ta.rsi(length=14, append=True)
-    df.ta.stoch(append=True)
-    df.ta.bbands(append=True)
-    df.ta.atr(length=14, append=True)
-    df["VMA_20"] = df["Volume"].rolling(20).mean()
-
-    last = df.iloc[-1]
-
-    def _val(series_name: str):
-        return round(float(last[series_name]), 6) if series_name in last.index and pd.notna(last[series_name]) else None
+    macd_obj = ta.trend.MACD(close=close)
+    stoch_obj = ta.momentum.StochasticOscillator(high=high, low=low, close=close)
+    bb_obj = ta.volatility.BollingerBands(close=close)
 
     return {
-        "ema20": _val("EMA_20"),
-        "ema50": _val("EMA_50"),
-        "macd": _val("MACD_12_26_9"),
-        "macd_signal": _val("MACDs_12_26_9"),
-        "macd_hist": _val("MACDh_12_26_9"),
-        "rsi14": _val("RSI_14"),
-        "stoch_k": _val("STOCHk_14_3_3"),
-        "stoch_d": _val("STOCHd_14_3_3"),
-        "bb_upper": _val("BBU_5_2.0"),
-        "bb_mid": _val("BBM_5_2.0"),
-        "bb_lower": _val("BBL_5_2.0"),
-        "atr14": _val("ATRr_14"),
-        "volume_ma20": _val("VMA_20"),
+        "ema20": _last(ta.trend.EMAIndicator(close=close, window=20).ema_indicator()),
+        "ema50": _last(ta.trend.EMAIndicator(close=close, window=50).ema_indicator()),
+        "macd": _last(macd_obj.macd()),
+        "macd_signal": _last(macd_obj.macd_signal()),
+        "macd_hist": _last(macd_obj.macd_diff()),
+        "rsi14": _last(ta.momentum.RSIIndicator(close=close, window=14).rsi()),
+        "stoch_k": _last(stoch_obj.stoch()),
+        "stoch_d": _last(stoch_obj.stoch_signal()),
+        "bb_upper": _last(bb_obj.bollinger_hband()),
+        "bb_mid": _last(bb_obj.bollinger_mavg()),
+        "bb_lower": _last(bb_obj.bollinger_lband()),
+        "atr14": _last(ta.volatility.AverageTrueRange(high=high, low=low, close=close, window=14).average_true_range()),
+        "volume_ma20": _last(volume.rolling(20).mean()),
     }
 
 

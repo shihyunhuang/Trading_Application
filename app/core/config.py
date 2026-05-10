@@ -10,7 +10,7 @@ class Settings(BaseSettings):
     ANTHROPIC_API_KEY: str
 
     # Stock data
-    ALPHA_VANTAGE_API_KEY: str
+    FINNHUB_API_KEY: str
 
     # Email
     EMAIL_HOST: str = "smtp.gmail.com"
