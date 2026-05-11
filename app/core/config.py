@@ -8,6 +8,7 @@ class Settings(BaseSettings):
 
     # Claude API
     ANTHROPIC_API_KEY: str
+    GEMINI_API_KEY: str
 
     # Stock data
     FINNHUB_API_KEY: str

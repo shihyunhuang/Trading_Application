@@ -25,6 +25,7 @@ class NewsArticle(Base):
     fetched_at: Mapped[Optional[datetime]] = mapped_column(
         DateTime, default=func.now()
     )
+    is_analyzed: Mapped[bool] = mapped_column(default=False)
 
     # One article can have multiple sentiment records (one per ticker)
     sentiments: Mapped[list["NewsSentiment"]] = relationship(

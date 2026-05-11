@@ -75,6 +75,8 @@ async def _fetch_company_news(client: httpx.AsyncClient, ticker: str) -> list[di
             "published_at": _naive_utc(datetime.fromtimestamp(item["datetime"], tz=timezone.utc)),
             "fetched_at": _naive_utc(fetched_at),
         })
+        if len(articles) >= 2:
+            break
     return articles
 
 
@@ -99,18 +101,21 @@ async def _fetch_general_news(client: httpx.AsyncClient) -> list[dict]:
             "published_at": _naive_utc(datetime.fromtimestamp(item["datetime"], tz=timezone.utc)),
             "fetched_at": _naive_utc(fetched_at),
         })
+        if len(articles) >= 10:
+            break
     return articles
 
 
-async def run_news_fetch() -> None:
+async def run_news_fetch(tickers: list[str] | None = None) -> None:
     """Fetch company and general news, deduplicate by URL, and persist to DB."""
     logger.info("News fetch started")
     total_saved = 0
+    target_tickers = tickers or TICKERS
 
     async with httpx.AsyncClient(timeout=15) as client:
         async with AsyncSessionLocal() as session:
             # Company news — one ticker at a time
-            for ticker in TICKERS:
+            for ticker in target_tickers:
                 try:
                     articles = await _fetch_company_news(client, ticker)
                     saved = await _save_articles(session, articles)
