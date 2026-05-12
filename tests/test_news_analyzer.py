@@ -1,4 +1,7 @@
-"""Quick smoke test for news_analyzer service. Run with: python test_news_analyzer.py"""
+"""Quick smoke test for news_analyzer service. Run with: python tests/test_news_analyzer.py"""
+import sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+
 import asyncio
 import logging
 

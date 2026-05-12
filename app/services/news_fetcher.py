@@ -5,12 +5,10 @@ import httpx
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import settings
+from app.core.config import settings, TICKERS
 from app.core.database import AsyncSessionLocal
 
 logger = logging.getLogger(__name__)
-
-TICKERS = ["NVDA", "AMD", "TSM", "TSLA", "PLTR", "AMZN", "NFLX", "XOM", "CVX", "JPM", "GS", "COIN"]
 
 GENERAL_NEWS_SOURCES = {"Reuters", "Bloomberg", "CNBC", "The Wall Street Journal"}
 

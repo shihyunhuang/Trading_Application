@@ -7,13 +7,10 @@ asyncpg==0.29.0
 sqlalchemy[asyncio]==2.0.35
 
 # HTTP client
-httpx==0.27.2
+httpx>=0.28.1
 
 # Claude API
-anthropic==0.34.2
-
-# Scheduler
-apscheduler==3.10.4
+anthropic>=0.101.0
 
 # Email
 aiosmtplib==3.0.1

@@ -1,6 +1,8 @@
-"""Quick smoke test for market_data service. Run with: python test_market_data.py"""
+"""Quick smoke test for market_data service. Run with: python tests/test_market_data.py"""
+import sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+
 import json
-import sys
 from app.services.market_data import fetch_all_stocks
 
 # Test with just 2 tickers to keep it fast

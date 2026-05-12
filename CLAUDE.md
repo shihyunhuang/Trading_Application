@@ -21,12 +21,15 @@ Personal US stock analysis tool built with FastAPI, PostgreSQL (Neon), and Claud
 app/
 ├── models/      # SQLAlchemy ORM models (DB layer)
 ├── services/    # Business logic (data fetching, AI analysis, email)
-│   ├── market_data.py   # yfinance OHLCV + ta indicators for 12 tickers
-│   ├── news_fetcher.py  # Finnhub company & general news → news_articles table
-│   └── news_analyzer.py # Gemini news sentiment analysis → news_sentiment table
+│   ├── market_data.py    # yfinance OHLCV + ta indicators for 12 tickers
+│   ├── news_fetcher.py   # Finnhub company & general news → news_articles table
+│   ├── news_analyzer.py  # Gemini news sentiment analysis → news_sentiment table
+│   └── claude_analyzer.py # Claude technical analysis → trade_signals table
 ├── api/         # FastAPI route handlers
 └── core/        # Config, database session
 ```
+
+**To add/remove tickers**: edit `TICKERS` in `app/core/config.py` — all services import from there.
 
 ## Analysis Architecture
 
@@ -54,6 +57,14 @@ app/
 - Gemini identifies relevant tickers and scores sentiment per article
 - Marks all processed articles as `is_analyzed = TRUE` regardless of result
 - Stores results in `news_sentiment` table (one row per ticker per article)
+
+### claude_analyzer.py
+- Entry point: `run_claude_analysis(stock_data)` — async, takes output from `fetch_all_stocks()`
+- Analyzes each ticker one at a time using Claude (claude-sonnet-4-6)
+- Fetches last 24h news sentiment from DB as supplementary context (max 5 records per ticker)
+- Outputs LONG / SHORT / NEUTRAL signal; all signals saved to `trade_signals` table (including NEUTRAL)
+- System prompt uses prompt caching (`cache_control: ephemeral`)
+- Reasoning field capped at 80 words to reduce output token cost
 
 ## Data Retention
 - News older than 3 days should be deleted via crontab cleanup script

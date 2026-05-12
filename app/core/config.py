@@ -1,6 +1,8 @@
 from pydantic_settings import BaseSettings
 from typing import List
 
+TICKERS: list[str] = ["NVDA", "AMD", "TSM", "TSLA", "PLTR", "AMZN", "NFLX", "XOM", "CVX", "JPM", "GS", "COIN"]
+
 
 class Settings(BaseSettings):
     # Database
@@ -24,10 +26,6 @@ class Settings(BaseSettings):
     # App
     APP_ENV: str = "development"
     SECRET_KEY: str = "change-me"
-
-    # Schedule (cron)
-    ANALYSIS_CRON: str = "0 0 * * *"
-    REPORT_CRON: str = "0 1 * * *"
 
     # Watchlist
     WATCHLIST: str

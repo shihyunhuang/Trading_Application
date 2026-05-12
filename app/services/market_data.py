@@ -8,9 +8,9 @@ import ta.trend
 import ta.volatility
 import yfinance as yf
 
-logger = logging.getLogger(__name__)
+from app.core.config import TICKERS
 
-TICKERS = ["NVDA", "AMD", "TSM", "TSLA", "PLTR", "AMZN", "NFLX", "XOM", "CVX", "JPM", "GS", "COIN"]
+logger = logging.getLogger(__name__)
 
 # 4h resample aggregation rules
 _RESAMPLE_AGG = {
@@ -25,9 +25,17 @@ _RESAMPLE_AGG = {
 def _ohlcv_to_records(df: pd.DataFrame) -> list[dict]:
     df = df.copy()
     df.index = df.index.astype(str)
-    return df[["Open", "High", "Low", "Close", "Volume"]].rename(
-        columns={"Open": "open", "High": "high", "Low": "low", "Close": "close", "Volume": "volume"}
-    ).to_dict(orient="records")
+    return [
+        {
+            "time": idx,
+            "open": round(float(row["Open"]), 4),
+            "high": round(float(row["High"]), 4),
+            "low": round(float(row["Low"]), 4),
+            "close": round(float(row["Close"]), 4),
+            "volume": int(row["Volume"]),
+        }
+        for idx, row in df.iterrows()
+    ]
 
 
 def _last(series: pd.Series):

@@ -1,4 +1,7 @@
-"""Quick smoke test for news_fetcher service. Run with: python test_news_fetcher.py"""
+"""Quick smoke test for news_fetcher service. Run with: python tests/test_news_fetcher.py"""
+import sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+
 import asyncio
 from app.services.news_fetcher import run_news_fetch
 from app.core.database import AsyncSessionLocal

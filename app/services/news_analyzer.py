@@ -7,13 +7,11 @@ from google.genai import types
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import settings
+from app.core.config import settings, TICKERS
 from app.core.database import AsyncSessionLocal
 from app.models.news import NewsArticle
 
 logger = logging.getLogger(__name__)
-
-TICKERS = ["NVDA", "AMD", "TSM", "TSLA", "PLTR", "AMZN", "NFLX", "XOM", "CVX", "JPM", "GS", "COIN"]
 
 SYSTEM_PROMPT = f"""You are a professional financial analyst specializing in US equities.
 You will receive a batch of news articles. For each article, identify which of the following tickers are relevant: {", ".join(TICKERS)}.
@@ -90,7 +88,7 @@ async def _save_sentiments(session: AsyncSession, results: list[dict]) -> int:
             ticker = analysis.get("ticker")
             if ticker not in TICKERS:
                 continue
-            await session.execute(
+            result = await session.execute(
                 text("""
                     INSERT INTO news_sentiment (news_id, ticker, sentiment_score, key_points, analyzed_at)
                     VALUES (:news_id, :ticker, :sentiment_score, CAST(:key_points AS jsonb), :analyzed_at)
@@ -104,7 +102,7 @@ async def _save_sentiments(session: AsyncSession, results: list[dict]) -> int:
                     "analyzed_at": now,
                 },
             )
-            saved += 1
+            saved += result.rowcount
 
     # Mark all analyzed articles regardless of whether they had relevant tickers
     analyzed_ids = [item.get("news_id") for item in results]
@@ -134,7 +132,7 @@ async def run_news_analysis(limit: int | None = None) -> None:
     client = genai.Client(api_key=settings.GEMINI_API_KEY)
     prompt = _build_prompt(articles)
 
-    response = client.models.generate_content(
+    response = await client.aio.models.generate_content(
         model="gemini-2.5-flash",
         contents=prompt,
         config=types.GenerateContentConfig(
