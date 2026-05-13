@@ -13,7 +13,8 @@ Personal US stock analysis tool built with FastAPI, PostgreSQL (Neon), and Claud
 - **Market Data**: yfinance (1h/4h OHLCV) + ta (technical indicators)
 - **News Data**: Finnhub (company news per ticker + general news)
 - **Scheduler**: EC2 crontab(Scheduling logic is not placed within the app)
-- **Email**: aiosmtplib + Jinja2
+- **Email**: aiosmtplib (Gmail SMTP, App Password)
+- **Frontend**: TradingView Lightweight Charts + FastAPI serving static HTML (planned)
 
 ## Project Structure
 
@@ -24,7 +25,8 @@ app/
 │   ├── market_data.py    # yfinance OHLCV + ta indicators for 12 tickers
 │   ├── news_fetcher.py   # Finnhub company & general news → news_articles table
 │   ├── news_analyzer.py  # Gemini news sentiment analysis → news_sentiment table
-│   └── claude_analyzer.py # Claude technical analysis → trade_signals table
+│   ├── claude_analyzer.py # Claude technical analysis → trade_signals table
+│   └── email_reporter.py  # Gmail HTML report → sends after Claude analysis
 ├── api/         # FastAPI route handlers
 └── core/        # Config, database session
 ```
@@ -71,10 +73,21 @@ app/
 - `news_sentiment` cascades on delete from `news_articles`
 - Cleanup SQL: `DELETE FROM news_articles WHERE fetched_at < NOW() - INTERVAL '3 days'`
 
+### email_reporter.py
+- Entry point: `send_trading_report(db)` — async, takes AsyncSession
+- Fetches latest signal per ticker from `trade_signals` (one row per ticker)
+- Renders HTML email with summary (LONG/SHORT/NEUTRAL counts) + details table
+- Sends via Gmail SMTP (aiosmtplib) using App Password in `.env`
+
+## Pipeline
+- Full pipeline triggered via `POST /run-analysis` in `main.py`
+- Order: `fetch_all_stocks()` → `run_news_fetch()` → `run_news_analysis()` → `run_claude_analysis()` → `send_trading_report()`
+- `fetch_all_stocks()` is synchronous (not async) — do not await it
+- Full run takes ~2 minutes for 12 tickers
+
 ## Scheduler (EC2 Crontab)
-- Scheduling logic is NOT in the app — all scheduled tasks run via EC2 crontab
+- Scheduling logic is NOT in the app — EC2 crontab calls `POST /run-analysis`
 - Planned schedule: hourly during market hours
-  - `run_news_fetch()` → `run_news_analysis()` → Claude market analysis → email report
 - Cleanup: daily deletion of news older than 3 days
 
 ## Common Commands
