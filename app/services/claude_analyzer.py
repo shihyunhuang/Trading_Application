@@ -32,8 +32,6 @@ Preferred patterns (in priority order):
 
 News sentiment is supplementary — technical structure takes priority.
 
-Keep the reasoning field under 80 words. Be direct and concise.
-
 Output valid JSON only. No markdown, no explanation outside the JSON.
 Required schema:
 {
@@ -44,7 +42,7 @@ Required schema:
   "price_at_signal": float,
   "target_price": float or null,
   "stop_loss": float or null,
-  "reasoning": string
+  "reasoning": string[] (3 to 5 bullets, each under 20 words, covering: structure, momentum, and risk)
 }"""
 
 
@@ -186,7 +184,7 @@ async def _save_signal(session, result: dict) -> None:
             "price_at_signal": result.get("price_at_signal"),
             "target_price": result.get("target_price"),
             "stop_loss": result.get("stop_loss"),
-            "reasoning": result.get("reasoning"),
+            "reasoning": "\n".join(result["reasoning"]) if isinstance(result.get("reasoning"), list) else result.get("reasoning"),
             "created_at": now,
         },
     )

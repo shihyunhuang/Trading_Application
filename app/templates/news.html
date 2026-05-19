@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>News Analysis — signal·desk</title>
+<meta name="viewport" content="width=1280" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../static/css/styles.css" />
+
+<style>
+  /* news-analysis page-specific */
+  .news-layout{
+    padding: 16px 24px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* compact sentiment strip between filter and feed */
+  .sent-strip{
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 10px 24px;
+    border-bottom: 1px solid var(--line);
+    background: var(--panel);
+  }
+  .sent-strip .sent-label{
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    letter-spacing: .14em;
+    color: var(--ink-faint);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .sent-strip .sent-meter{
+    flex: 1;
+    height: 28px;
+    margin: 0;
+    border: 1px solid var(--line-2);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .sent-strip .sent-meter div{
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    letter-spacing: .04em;
+  }
+
+  /* full-width news item card */
+  .news-card{
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 16px 18px;
+    display: grid;
+    grid-template-columns: 24px 1fr auto;
+    gap: 14px;
+    align-items: flex-start;
+    transition: border-color .15s, background .15s, transform .18s ease, box-shadow .18s ease;
+    opacity: 0;
+    transform: translateY(4px);
+    animation: fadeUp .35s ease-out forwards;
+  }
+  .news-card:hover{
+    border-color: var(--line-2);
+    background: var(--panel-3);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 24px rgba(0,0,0,.28), 0 0 0 1px rgba(255,255,255,.03) inset;
+  }
+  .news-card{
+    grid-template-columns: 1fr auto;
+  }
+  .news-card .headline{
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--ink);
+  }
+  .news-card .meta-row{
+    display:flex; gap: 10px; align-items: center;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+  .news-card .src{
+    font-family:"JetBrains Mono", monospace;
+    color: var(--ink-dim); font-size: 13px;
+  }
+  .news-card .ts{
+    font-family:"JetBrains Mono", monospace;
+    color: var(--ink-faint); font-size: 13px;
+  }
+  .ticker-chip{
+    font-family:"JetBrains Mono", monospace;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    padding: 2px 7px;
+    border-radius: 2px;
+    border: 1px solid currentColor;
+    color: var(--accent);
+    background: rgba(126,167,217,.06);
+  }
+  .ticker-chip.pos{ color: var(--long);    background: rgba(61,255,168,.06); }
+  .ticker-chip.neg{ color: var(--short);   background: rgba(224,122,114,.06); }
+  .ticker-chip.neu{ color: var(--neutral); background: rgba(255,215,64,.06); }
+  .news-card .content{
+    color: var(--ink-dim);
+    font-size: 15px;
+    line-height: 1.5;
+    margin-top: 8px;
+  }
+  .news-card .keypoints{
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    overflow: hidden;
+    max-height: 0;
+    opacity: 0;
+    transition: max-height .28s ease, opacity .22s ease, margin-top .28s ease;
+  }
+  .news-card.expanded .keypoints{
+    max-height: 300px;
+    opacity: 1;
+  }
+  .news-card .headline{
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .news-card .headline:hover{
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .news-card .kp-label{
+    font-family:"JetBrains Mono", monospace;
+    font-size: 12px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 10px;
+  }
+  .news-card .kp-group{
+    margin-bottom: 10px;
+  }
+  .news-card .kp-group:last-child{ margin-bottom: 0; }
+  .news-card .kp-ticker{
+    font-family:"JetBrains Mono", monospace;
+    font-size: 13px; font-weight: 600;
+    color: var(--accent);
+    letter-spacing: .06em;
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 5px;
+  }
+  .news-card .kp-score{ font-weight: 600; font-size: 13px; }
+  .news-card .kp-score.pos{ color: var(--long); }
+  .news-card .kp-score.neg{ color: var(--short); }
+  .news-card .kp-score.neu{ color: var(--neutral); }
+  .news-card .kp-list{
+    list-style: none;
+    margin: 0; padding: 0;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .news-card .kp-list li{
+    display: grid;
+    grid-template-columns: 12px 1fr;
+    gap: 8px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ink-dim);
+  }
+  .news-card .kp-list li::before{
+    content: "–";
+    font-family:"JetBrains Mono", monospace;
+    color: var(--ink-faint);
+  }
+  .news-card .card-right{
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    align-self: flex-start;
+  }
+  .news-card .badge-time{
+    font-family:"JetBrains Mono", monospace;
+    color: var(--ink-faint); font-size: 13px;
+    white-space: nowrap;
+  }
+  .expand-btn{
+    appearance: none;
+    background: transparent;
+    border: 1px solid var(--line-2);
+    border-radius: 3px;
+    color: var(--ink-faint);
+    cursor: pointer;
+    width: 22px; height: 22px;
+    display: grid; place-items: center;
+    font-size: 14px;
+    line-height: 1;
+    transition: color .15s, border-color .15s, transform .22s;
+  }
+  .expand-btn:hover{ color: var(--ink); border-color: var(--ink-dim); }
+  .news-card.expanded .expand-btn{
+    transform: rotate(90deg);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .news-feed{
+    display: flex; flex-direction: column; gap: 12px;
+  }
+
+  /* sentiment meter (used in .sent-strip) */
+  .sent-meter{
+    display:flex; height: 30px;
+    border: 1px solid var(--line-2);
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 6px 0 10px;
+  }
+  .sent-meter div{
+    display:grid; place-items:center;
+    font-family:"JetBrains Mono", monospace;
+    font-size: 13px; font-weight: 600;
+  }
+  .sent-meter .p{ background: rgba(111,194,139,.18); color: var(--long);    animation: meterIn .7s cubic-bezier(.22,1,.36,1) .05s both; }
+  .sent-meter .n{ background: rgba(201,184,112,.14); color: var(--neutral); animation: meterIn .7s cubic-bezier(.22,1,.36,1) .20s both; }
+  .sent-meter .g{ background: rgba(224,122,114,.18); color: var(--short);   animation: meterIn .7s cubic-bezier(.22,1,.36,1) .35s both; }
+  @keyframes meterIn{
+    from{ clip-path: inset(0 100% 0 0); }
+    to  { clip-path: inset(0 0%   0 0); }
+  }
+</style>
+</head>
+<body>
+
+<div class="canvas">
+
+  <div class="top-bar"></div>
+
+  <div class="navbar">
+    <div class="brand">
+      <a class="brand-logo" href="dashboard.html">
+        <svg width="28" height="28" viewBox="0 0 22 22" fill="none">
+          <polyline points="2,17 7,10 12,13 20,4" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="20" cy="4" r="2.2" fill="var(--long)"/>
+        </svg>
+        <span class="brand-name">signal<span class="brand-dot">·</span>desk</span>
+      </a>
+      <nav class="nav-links">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="detail.html?ticker=NVDA">Stock</a>
+        <a href="news.html" class="on">News</a>
+        <a href="positions.html">Positions</a>
+      </nav>
+    </div>
+    <div class="nav-right">
+      <span id="market-status" style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;padding:3px 8px;border:1px solid;border-radius:3px;"></span>
+    </div>
+  </div>
+
+  <div class="content-panel">
+
+    <!-- filter bar -->
+    <div class="filter-bar">
+      <div class="filter-group">
+        <span class="label">Ticker</span>
+        <span class="chip on">ALL</span>
+        <span class="chip">NVDA</span>
+        <span class="chip">AMD</span>
+        <span class="chip">TSM</span>
+        <span class="chip">TSLA</span>
+        <span class="chip">PLTR</span>
+        <span class="chip">AMZN</span>
+        <span class="chip">NFLX</span>
+        <span class="chip">XOM</span>
+        <span class="chip">CVX</span>
+        <span class="chip">JPM</span>
+        <span class="chip">GS</span>
+        <span class="chip">COIN</span>
+      </div>
+      <div class="search">
+        <span>⌕</span>
+        <span class="search-ph"></span>
+      </div>
+    </div>
+
+    <!-- sentiment strip -->
+    <div class="sent-strip">
+      <span class="sent-label">Sentiment · 24h</span>
+      <div class="sent-meter">
+        <div class="p" style="flex: 38">38% pos</div>
+        <div class="n" style="flex: 45">45% neu</div>
+        <div class="g" style="flex: 17">17% neg</div>
+      </div>
+    </div>
+
+    <!-- full-width news feed -->
+    <div class="news-layout">
+      <div class="news-feed">
+
+        <article class="news-card">
+
+          <div>
+            <a class="headline" href="#" target="_blank" rel="noopener">Apple suppliers raise H2 build forecast on stronger order book.</a>
+            <div class="meta-row">
+              <span class="src">Bloomberg</span>
+              <span class="ticker-chip pos">AAPL</span>
+              <span class="ticker-chip pos">TSM</span>
+              <span class="ts">· 32m ago</span>
+            </div>
+            <div class="content">Apple's key suppliers have revised upward their second-half production forecasts, citing a stronger-than-expected order book heading into the holiday cycle.</div>
+            <div class="keypoints">
+              <div class="kp-label">Gemini analysis</div>
+              <div class="kp-group">
+                <div class="kp-ticker">AAPL <span class="kp-score pos">+0.72</span></div>
+                <ul class="kp-list">
+                  <li>Adds to LONG case — order book strength confirms demand holding above seasonal norms.</li>
+                  <li>Risk: supplier optimism has historically led final demand by 1–2 quarters; watch sell-through data.</li>
+                </ul>
+              </div>
+              <div class="kp-group">
+                <div class="kp-ticker">TSM <span class="kp-score pos">+0.45</span></div>
+                <ul class="kp-list">
+                  <li>Indirect positive — higher AAPL build volumes translate to incremental wafer demand for TSM.</li>
+                  <li>Watch: benefit is contingent on AAPL order book translating to actual production ramp.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="card-right">
+            <span class="badge-time">09:14</span>
+            <button class="expand-btn" aria-label="Toggle analysis">›</button>
+          </div>
+        </article>
+
+        <article class="news-card">
+
+          <div>
+            <a class="headline" href="#" target="_blank" rel="noopener">AMD sell-side cuts MI300 ramp estimate; flags slower hyperscaler uptake.</a>
+            <div class="meta-row">
+              <span class="src">Reuters</span>
+              <span class="ticker-chip neg">AMD</span>
+              <span class="ticker-chip pos">NVDA</span>
+              <span class="ts">· 1h ago</span>
+            </div>
+            <div class="content">Multiple sell-side analysts trimmed MI300 ramp estimates after checks with hyperscaler procurement teams showed slower-than-modelled adoption timelines.</div>
+            <div class="keypoints">
+              <div class="kp-label">Gemini analysis</div>
+              <div class="kp-group">
+                <div class="kp-ticker">AMD <span class="kp-score neg">−0.65</span></div>
+                <ul class="kp-list">
+                  <li>Confirms SHORT thesis — sell-side estimate cuts signal near-term GPU revenue shortfall.</li>
+                  <li>Risk: if MI300 adoption recovers faster than expected, this reverses quickly; watch hyperscaler capex commentary.</li>
+                </ul>
+              </div>
+              <div class="kp-group">
+                <div class="kp-ticker">NVDA <span class="kp-score pos">+0.35</span></div>
+                <ul class="kp-list">
+                  <li>Indirect positive — hyperscaler capex staying with H100/H200 incumbent rather than switching to AMD.</li>
+                  <li>Watch: broader spending slowdown would be a headwind for NVDA as well; indirect benefit only.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="card-right">
+            <span class="badge-time">08:48</span>
+            <button class="expand-btn" aria-label="Toggle analysis">›</button>
+          </div>
+        </article>
+
+        <article class="news-card">
+
+          <div>
+            <a class="headline" href="#" target="_blank" rel="noopener">Regulator opens informal inquiry into AAPL services bundling; no formal action.</a>
+            <div class="meta-row">
+              <span class="src">WSJ</span>
+              <span class="ticker-chip neu">AAPL</span>
+              <span class="ts">· 2h ago</span>
+            </div>
+            <div class="content">A regulatory body has opened a preliminary, informal inquiry into Apple's bundling of services within its ecosystem. No formal charges or remedies have been proposed.</div>
+            <div class="keypoints">
+              <div class="kp-label">Gemini analysis</div>
+              <div class="kp-group">
+                <div class="kp-ticker">AAPL <span class="kp-score neu">−0.08</span></div>
+                <ul class="kp-list">
+                  <li>Impact balanced — informal inquiries rarely escalate; base rate for enforcement action is low.</li>
+                  <li>View would change on formal investigation filing or consent decree language; monitor follow-up filings.</li>
+                  <li>Watch: services revenue (~25% of total) is the at-risk segment if scope widens.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="card-right">
+            <span class="badge-time">07:51</span>
+            <button class="expand-btn" aria-label="Toggle analysis">›</button>
+          </div>
+        </article>
+
+        <article class="news-card">
+
+          <div>
+            <a class="headline" href="#" target="_blank" rel="noopener">Microsoft Azure AI adoption re-accelerating per partner channel checks.</a>
+            <div class="meta-row">
+              <span class="src">CNBC</span>
+              <span class="ticker-chip pos">MSFT</span>
+              <span class="ts">· 3h ago</span>
+            </div>
+            <div class="content">Partner channel checks indicate Azure AI workload growth is re-accelerating after a brief digestion period, with enterprise customers expanding Copilot seat counts.</div>
+            <div class="keypoints">
+              <div class="kp-label">Gemini analysis</div>
+              <div class="kp-group">
+                <div class="kp-ticker">MSFT <span class="kp-score pos">+0.61</span></div>
+                <ul class="kp-list">
+                  <li>Adds to LONG case — enterprise AI moving from pilot to production is a durable Azure revenue tailwind.</li>
+                  <li>Copilot seat expansion drives high-margin software attach on existing cloud contracts.</li>
+                  <li>Watch: confirm in Intelligent Cloud segment next earnings; channel checks can lead reported results.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="card-right">
+            <span class="badge-time">06:42</span>
+            <button class="expand-btn" aria-label="Toggle analysis">›</button>
+          </div>
+        </article>
+
+        <article class="news-card">
+
+          <div>
+            <a class="headline" href="#" target="_blank" rel="noopener">Tesla delivery whisper revised lower; key model lines below sell-side baseline.</a>
+            <div class="meta-row">
+              <span class="src">Financial Times</span>
+              <span class="ticker-chip neg">TSLA</span>
+              <span class="ts">· 5h ago</span>
+            </div>
+            <div class="content">Buy-side whisper numbers for Tesla's upcoming delivery report have been revised lower, with multiple model lines tracking below the sell-side consensus baseline.</div>
+            <div class="keypoints">
+              <div class="kp-label">Gemini analysis</div>
+              <div class="kp-group">
+                <div class="kp-ticker">TSLA <span class="kp-score neg">−0.71</span></div>
+                <ul class="kp-list">
+                  <li>Confirms SHORT thesis — delivery miss risk elevated; margin pressure from price cuts compounds volume weakness.</li>
+                  <li>Even a beat vs. lowered whispers may not sustain a rally given structural concerns.</li>
+                  <li>Watch: stop above recent resistance unchanged; invalidation on actual delivery beat + margin expansion.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="card-right">
+            <span class="badge-time">04:20</span>
+            <button class="expand-btn" aria-label="Toggle analysis">›</button>
+          </div>
+        </article>
+
+        <article class="news-card">
+
+          <div>
+            <a class="headline" href="#" target="_blank" rel="noopener">JPMorgan reportedly preparing buyback authorization ahead of IB day.</a>
+            <div class="meta-row">
+              <span class="src">Bloomberg</span>
+              <span class="ticker-chip pos">JPM</span>
+              <span class="ts">· 16h ago</span>
+            </div>
+            <div class="content">JPMorgan is said to be finalizing a new share buyback authorization to be unveiled at its upcoming investor day, signaling management confidence in capital generation.</div>
+            <div class="keypoints">
+              <div class="kp-label">Gemini analysis</div>
+              <div class="kp-group">
+                <div class="kp-ticker">JPM <span class="kp-score pos">+0.68</span></div>
+                <ul class="kp-list">
+                  <li>Adds to LONG case — buyback authorization signals management confidence in capital generation above regulatory minimums.</li>
+                  <li>Stacked catalysts (buyback + IB day) raise probability of near-term price appreciation.</li>
+                  <li>Watch: CET1 ratio commentary alongside the authorization for any capital adequacy caveats.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="card-right">
+            <span class="badge-time">17:30</span>
+            <button class="expand-btn" aria-label="Toggle analysis">›</button>
+          </div>
+        </article>
+
+        <article class="news-card">
+
+          <div>
+            <a class="headline" href="#" target="_blank" rel="noopener">Google AI Overview rollout shows neutral early click-through impact.</a>
+            <div class="meta-row">
+              <span class="src">Barron's</span>
+              <span class="ticker-chip neu">GOOGL</span>
+              <span class="ts">· 18h ago</span>
+            </div>
+            <div class="content">Early data from Google's AI Overview rollout shows click-through rates largely in line with pre-rollout baselines, easing fears of search cannibalization.</div>
+            <div class="keypoints">
+              <div class="kp-label">Gemini analysis</div>
+              <div class="kp-group">
+                <div class="kp-ticker">GOOGL <span class="kp-score neu">+0.05</span></div>
+                <ul class="kp-list">
+                  <li>Impact balanced — neutral CTR removes a key bear case but does not add a new positive catalyst.</li>
+                  <li>Long-term ad yield per query remains an open question as AI Overview scales beyond early rollout.</li>
+                  <li>View changes on next earnings call when management provides formal monetization data.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="card-right">
+            <span class="badge-time">15:48</span>
+            <button class="expand-btn" aria-label="Toggle analysis">›</button>
+          </div>
+        </article>
+
+        <article class="news-card">
+
+          <div>
+            <a class="headline" href="#" target="_blank" rel="noopener">Crypto exchange volumes muted as BTC ranges; sell-side trims COIN estimates.</a>
+            <div class="meta-row">
+              <span class="src">Reuters</span>
+              <span class="ticker-chip neg">COIN</span>
+              <span class="ts">· 21h ago</span>
+            </div>
+            <div class="content">With Bitcoin locked in a tight range, crypto exchange trading volumes have fallen materially, prompting multiple sell-side analysts to trim their Coinbase revenue estimates.</div>
+            <div class="keypoints">
+              <div class="kp-label">Gemini analysis</div>
+              <div class="kp-group">
+                <div class="kp-ticker">COIN <span class="kp-score neg">−0.58</span></div>
+                <ul class="kp-list">
+                  <li>Confirms SHORT thesis — volume-driven revenue model makes COIN highly sensitive to BTC range-bound conditions.</li>
+                  <li>Estimate cuts may not fully price in duration of low-volatility regime; further revisions possible.</li>
+                  <li>Invalidation: BTC break above 70k or below 58k would restore volume and flip the thesis.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="card-right">
+            <span class="badge-time">12:05</span>
+            <button class="expand-btn" aria-label="Toggle analysis">›</button>
+          </div>
+        </article>
+
+        <div style="display:flex; justify-content:center; padding: 14px;">
+          <button class="btn btn-ghost btn-sm">Load more</button>
+        </div>
+
+      </div>
+
+    </div>
+  </div><!-- /.content-panel -->
+
+</div><!-- /.canvas -->
+
+<script>
+  // market status
+  (function(){
+    const now = new Date();
+    const utcH = now.getUTCHours(), utcM = now.getUTCMinutes();
+    const mins = utcH * 60 + utcM;
+    const isWeekday = now.getUTCDay() >= 1 && now.getUTCDay() <= 5;
+    let label, color;
+    if (!isWeekday || mins < 570 || mins >= 1260)      { label = 'CLOSED';     color = 'var(--ink-faint)'; }
+    else if (mins >= 570 && mins < 810)                 { label = 'PRE-MARKET'; color = 'var(--neutral)'; }
+    else if (mins >= 810 && mins < 1200)                { label = 'OPEN';       color = 'var(--long)'; }
+    else                                                { label = 'AFTER-HRS';  color = 'var(--neutral)'; }
+    const el = document.getElementById('market-status');
+    if (el){ el.textContent = label; el.style.color = color; el.style.borderColor = color; }
+  })();
+
+  // expand / collapse keypoints
+  document.querySelectorAll('.expand-btn').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      btn.closest('.news-card').classList.toggle('expanded');
+    });
+  });
+
+  // grid spotlight follows cursor
+  document.addEventListener('mousemove', e => {
+    document.documentElement.style.setProperty('--mx', e.clientX + 'px');
+    document.documentElement.style.setProperty('--my', e.clientY + 'px');
+  });
+
+  // effect 3: scroll fade-in via IntersectionObserver
+  (function(){
+    const loadTime = Date.now();
+    const io = new IntersectionObserver((entries) => {
+      entries.filter(e => e.isIntersecting).forEach((entry, i) => {
+        const isInitialBatch = Date.now() - loadTime < 400;
+        const delay = isInitialBatch ? i * 70 : 0;
+        setTimeout(() => entry.target.classList.add('in-view'), delay);
+        io.unobserve(entry.target);
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+    document.querySelectorAll('.news-card').forEach(c => io.observe(c));
+  })();
+
+  // ticker filter with sent-strip update + effect 1 (animated filter)
+  (function(){
+    const cards   = document.querySelectorAll('.news-card');
+    const strip   = document.querySelector('.sent-strip');
+    const allHTML = strip.innerHTML;
+
+    // build ticker → [{card, score}] map from kp-groups in the DOM
+    const tickerMap = {};
+    cards.forEach(card => {
+      card.querySelectorAll('.kp-group').forEach(group => {
+        const tickerEl = group.querySelector('.kp-ticker');
+        const scoreEl  = group.querySelector('.kp-score');
+        if (!tickerEl || !scoreEl) return;
+        const ticker = tickerEl.childNodes[0].textContent.trim();
+        const score  = parseFloat(scoreEl.textContent.replace('−','-').replace('+',''));
+        if (!tickerMap[ticker]) tickerMap[ticker] = [];
+        tickerMap[ticker].push({ card, score });
+      });
+    });
+
+    function showCard(card) {
+      card.style.display = '';
+    }
+    function hideCard(card) {
+      card.style.display = 'none';
+    }
+
+    function applyFilter(ticker) {
+      if (ticker === 'ALL') {
+        cards.forEach(c => showCard(c));
+        strip.innerHTML = allHTML;
+        // re-trigger meter animation
+        strip.querySelectorAll('.sent-meter div').forEach(d => {
+          d.style.animation = 'none';
+          void d.offsetHeight;
+          d.style.animation = '';
+        });
+        return;
+      }
+
+      const data    = tickerMap[ticker] || [];
+      const matchSet = new Set(data.map(d => d.card));
+      cards.forEach(c => matchSet.has(c) ? showCard(c) : hideCard(c));
+
+      const avg   = data.length ? data.reduce((s,d) => s + d.score, 0) / data.length : 0;
+      const sign  = avg >= 0 ? '+' : '';
+      const color = avg > 0.1 ? 'var(--long)' : avg < -0.1 ? 'var(--short)' : 'var(--neutral)';
+      strip.innerHTML = `
+        <span class="sent-label">${ticker} · 24H</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--ink-dim);">
+          avg&nbsp;<b style="color:${color};font-weight:600;">${sign}${avg.toFixed(2)}</b>
+        </span>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--ink-faint);">
+          · ${data.length} article${data.length !== 1 ? 's' : ''}
+        </span>
+      `;
+    }
+
+    const tickerGroup = document.querySelector('.filter-group');
+    if (tickerGroup) {
+      tickerGroup.querySelectorAll('.chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          tickerGroup.querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
+          chip.classList.add('on');
+          applyFilter(chip.textContent.trim());
+        });
+      });
+    }
+  })();
+</script>
+
+</body>
+</html>
