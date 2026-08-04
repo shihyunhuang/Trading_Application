@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../static/css/styles.css" />
+<link rel="stylesheet" href="/static/css/styles.css" />
 
 <style>
   /* ── detail-specific ── */
@@ -136,6 +136,11 @@
     font-family: "JetBrains Mono", monospace;
     font-size: 12px; color: var(--ink-faint);
   }
+  .ticker-pos-row .pos-levels {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px; color: var(--ink-faint);
+    opacity: .7;
+  }
   .ticker-pos-row .pos-pnl {
     font-family: "JetBrains Mono", monospace;
     font-size: 13px; font-weight: 600;
@@ -167,7 +172,7 @@
 
   <div class="navbar">
     <div class="brand">
-      <a class="brand-logo" href="dashboard.html">
+      <a class="brand-logo" href="/dashboard">
         <svg width="28" height="28" viewBox="0 0 22 22" fill="none">
           <polyline points="2,17 7,10 12,13 20,4" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
           <circle cx="20" cy="4" r="2.2" fill="var(--long)"/>
@@ -175,19 +180,17 @@
         <span class="brand-name">signal<span class="brand-dot">·</span>desk</span>
       </a>
       <nav class="nav-links">
-        <a href="dashboard.html">Dashboard</a>
+        <a href="/dashboard">Dashboard</a>
         <a href="#" id="stock-nav-btn" class="on">Stock</a>
-        <a href="news.html">News</a>
-        <a href="positions.html">Positions</a>
+        <a href="/news">News</a>
+        <a href="/positions">Positions</a>
       </nav>
     </div>
     <div class="nav-right">
       <span class="nav-time">
-        <span class="lbl">last analysis</span>
+        <span class="lbl">analyzed</span>
         <span class="val">
-          <b>2026-05-13</b>
-          <b id="clock">--<span class="blink">:</span>--<span class="blink">:</span>--</b>
-          <span style="color:var(--ink-faint)">UTC</span>
+          <b id="nav-analyzed-at">—</b>
         </span>
       </span>
       <span id="market-status" style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;padding:3px 8px;border:1px solid;border-radius:3px;"></span>
@@ -196,31 +199,31 @@
 
   <div id="stock-picker" class="stock-picker">
     <div class="stock-picker-grid">
-      <a class="picker-chip" href="detail.html?ticker=NVDA">NVDA</a>
-      <a class="picker-chip" href="detail.html?ticker=AMD">AMD</a>
-      <a class="picker-chip" href="detail.html?ticker=TSM">TSM</a>
-      <a class="picker-chip" href="detail.html?ticker=TSLA">TSLA</a>
-      <a class="picker-chip" href="detail.html?ticker=PLTR">PLTR</a>
-      <a class="picker-chip" href="detail.html?ticker=AMZN">AMZN</a>
-      <a class="picker-chip" href="detail.html?ticker=NFLX">NFLX</a>
-      <a class="picker-chip" href="detail.html?ticker=XOM">XOM</a>
-      <a class="picker-chip" href="detail.html?ticker=CVX">CVX</a>
-      <a class="picker-chip" href="detail.html?ticker=JPM">JPM</a>
-      <a class="picker-chip" href="detail.html?ticker=GS">GS</a>
-      <a class="picker-chip" href="detail.html?ticker=COIN">COIN</a>
+      <a class="picker-chip" href="/stock?ticker=NVDA">NVDA</a>
+      <a class="picker-chip" href="/stock?ticker=AMD">AMD</a>
+      <a class="picker-chip" href="/stock?ticker=TSM">TSM</a>
+      <a class="picker-chip" href="/stock?ticker=TSLA">TSLA</a>
+      <a class="picker-chip" href="/stock?ticker=PLTR">PLTR</a>
+      <a class="picker-chip" href="/stock?ticker=AMZN">AMZN</a>
+      <a class="picker-chip" href="/stock?ticker=NFLX">NFLX</a>
+      <a class="picker-chip" href="/stock?ticker=XOM">XOM</a>
+      <a class="picker-chip" href="/stock?ticker=CVX">CVX</a>
+      <a class="picker-chip" href="/stock?ticker=JPM">JPM</a>
+      <a class="picker-chip" href="/stock?ticker=GS">GS</a>
+      <a class="picker-chip" href="/stock?ticker=COIN">COIN</a>
     </div>
   </div>
 
   <div class="content-panel">
 
     <div class="detail-head">
-      <a class="back" href="Dashboard.html" title="Back to dashboard">←</a>
+      <a class="back" href="/dashboard" title="Back to dashboard">←</a>
       <div class="detail-title">
-        <span class="sym-lg">AAPL</span>
-        <span class="name">Apple Inc. · NASDAQ</span>
-        <span class="px">$212.44</span>
+        <span class="sym-lg" id="d-ticker">—</span>
+        <span class="name" id="d-exchange">—</span>
+        <span class="px" id="d-price">—</span>
       </div>
-      <span class="sig sig-LONG" style="margin-left:8px;">LONG</span>
+      <span class="sig" id="d-signal" style="margin-left:8px;">—</span>
     </div>
 
     <div class="chart-wrap">
@@ -235,40 +238,35 @@
         <div class="panel analysis">
           <div class="panel-head">
             <h3>Claude analysis</h3>
-            <span class="src-tag">analyzed <b class="src-time" id="analyzed-at">2026-05-13 09:31 UTC</b></span>
+            <span class="src-tag">analyzed <b id="analyzed-at">—</b></span>
           </div>
 
           <div class="chip-row">
-            <div class="pattern-chip long">BREAKOUT CONTINUATION</div>
+            <div class="pattern-chip" id="d-pattern">—</div>
             <span class="rr-tag" id="rr-val">—</span>
           </div>
 
-          <ul class="reasoning-list">
-            <li>Price reclaimed 200d MA on expanding volume; no overhead supply until 218.</li>
-            <li>4H momentum positive — RSI 58, MACD histogram just crossed above zero.</li>
-            <li>1H prints higher-low after pullback, confirming trend continuation structure.</li>
-            <li>Risk: close back below 209 invalidates breakout; stop placed at 208.40.</li>
-          </ul>
+          <ul class="reasoning-list" id="d-reasoning"></ul>
 
           <div class="signal-stats">
             <div class="stat-item">
               <span class="stat-label">confidence</span>
               <div class="conf-bar-wrap">
-                <div class="conf-bar" style="--conf: 72%"></div>
+                <div class="conf-bar" id="d-conf-bar" style="--conf: 0%"></div>
               </div>
-              <span class="stat-val conf-val long">0.72</span>
+              <span class="stat-val conf-val" id="d-conf-val">—</span>
             </div>
             <div class="stat-item">
               <span class="stat-label">at signal</span>
-              <span class="stat-val mono">$212.44</span>
+              <span class="stat-val mono" id="d-entry">—</span>
             </div>
             <div class="stat-item">
               <span class="stat-label">stop</span>
-              <span class="stat-val mono short">$208.40</span>
+              <span class="stat-val mono short" id="d-stop">—</span>
             </div>
             <div class="stat-item">
               <span class="stat-label">target</span>
-              <span class="stat-val mono long">$218.00</span>
+              <span class="stat-val mono long" id="d-target">—</span>
             </div>
           </div>
         </div>
@@ -276,70 +274,22 @@
         <div class="panel">
           <div class="panel-head">
             <h3>News sentiment</h3>
-            <span class="src-tag">last 12h</span>
+            <span class="src-tag">last 24h</span>
           </div>
-
-          <div class="news">
-            <div class="news-row">
-              <span class="dot-sent pos"></span>
-              <div>
-                <div class="headline">Suppliers raise H2 build forecast on stronger orders.</div>
-                <div class="src">Bloomberg</div>
-              </div>
-              <span class="sent-score pos">+0.81</span>
-            </div>
-            <div class="news-row">
-              <span class="dot-sent pos"></span>
-              <div>
-                <div class="headline">Services revenue growth re-accelerated last quarter.</div>
-                <div class="src">Reuters</div>
-              </div>
-              <span class="sent-score pos">+0.65</span>
-            </div>
-            <div class="news-row">
-              <span class="dot-sent neu"></span>
-              <div>
-                <div class="headline">Regulator opens informal inquiry; no formal action yet.</div>
-                <div class="src">WSJ</div>
-              </div>
-              <span class="sent-score neu">−0.04</span>
-            </div>
-            <div class="news-row">
-              <span class="dot-sent neg"></span>
-              <div>
-                <div class="headline">Competitor announces aggressive price cut in key SKU.</div>
-                <div class="src">Financial Times</div>
-              </div>
-              <span class="sent-score neg">−0.58</span>
-            </div>
-            <div class="news-row">
-              <span class="dot-sent pos"></span>
-              <div>
-                <div class="headline">Hedge fund discloses new long position via 13F filing.</div>
-                <div class="src">CNBC</div>
-              </div>
-              <span class="sent-score pos">+0.72</span>
-            </div>
-            <div class="news-row">
-              <span class="dot-sent neu"></span>
-              <div>
-                <div class="headline">Analyst maintains rating; price target unchanged.</div>
-                <div class="src">Barron's</div>
-              </div>
-              <span class="sent-score neu">+0.08</span>
-            </div>
+          <div class="news" id="d-news">
+            <div style="padding:20px 0;text-align:center;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--ink-faint);">Loading…</div>
           </div>
         </div>
 
       </div>
 
-      <!-- RIGHT: Open position form (top) + ticker positions (bottom) -->
+      <!-- RIGHT: Open position form (top) + ticker positions placeholder (bottom) -->
       <div class="detail-col">
 
         <div class="panel">
           <div class="panel-head">
             <h3>Open position</h3>
-            <span class="src-tag">AAPL</span>
+            <span class="src-tag" id="pos-ticker-label">—</span>
           </div>
           <div class="pos-form">
             <div class="dir-toggle">
@@ -349,21 +299,21 @@
             <div class="field-row">
               <div class="field-group">
                 <label>Entry Price</label>
-                <input class="field-input" type="number" placeholder="212.44" step="0.01" />
+                <input class="field-input" id="pos-entry" type="number" placeholder="—" step="0.01" />
               </div>
               <div class="field-group">
                 <label>Size (shares)</label>
-                <input class="field-input" type="number" placeholder="10" step="1" />
+                <input class="field-input" id="pos-qty" type="number" placeholder="10" step="1" />
               </div>
             </div>
             <div class="field-row">
               <div class="field-group">
                 <label>Stop Loss</label>
-                <input class="field-input" type="number" placeholder="208.40" step="0.01" />
+                <input class="field-input" id="pos-stop" type="number" placeholder="—" step="0.01" />
               </div>
               <div class="field-group">
                 <label>Target</label>
-                <input class="field-input" type="number" placeholder="218.00" step="0.01" />
+                <input class="field-input" id="pos-target" type="number" placeholder="—" step="0.01" />
               </div>
             </div>
             <button class="btn-open-pos">CONFIRM OPEN</button>
@@ -372,29 +322,10 @@
 
         <div class="panel">
           <div class="panel-head">
-            <h3>AAPL positions</h3>
-            <span class="src-tag">2 open</span>
+            <h3><span id="pos-panel-ticker">—</span> positions</h3>
+            <span class="src-tag">coming soon</span>
           </div>
-          <div class="ticker-pos-list">
-            <div class="ticker-pos-row">
-              <span class="dir-badge long">LONG</span>
-              <div class="pos-meta">
-                <span class="pos-entry">entry <b>$208.10</b></span>
-                <span class="pos-size">25 sh · May 11</span>
-              </div>
-              <span class="pos-pnl up">+$162.50<br><small>+3.12%</small></span>
-              <span class="pos-status open">open</span>
-            </div>
-            <div class="ticker-pos-row">
-              <span class="dir-badge long">LONG</span>
-              <div class="pos-meta">
-                <span class="pos-entry">entry <b>$195.40</b></span>
-                <span class="pos-size">30 sh · Apr 28</span>
-              </div>
-              <span class="pos-pnl up">+$510.00<br><small>+8.71%</small></span>
-              <span class="pos-status open">open</span>
-            </div>
-          </div>
+          <div class="ticker-pos-empty">Position tracking not yet implemented.</div>
         </div>
 
       </div>
@@ -406,176 +337,76 @@
 </div><!-- /.canvas -->
 
 <script>
-  // market status
-  (function(){
-    const now = new Date();
-    const utcH = now.getUTCHours(), utcM = now.getUTCMinutes();
-    const mins = utcH * 60 + utcM;
-    const isWeekday = now.getUTCDay() >= 1 && now.getUTCDay() <= 5;
-    let label, color;
-    if (!isWeekday || mins < 570 || mins >= 1260)      { label = 'CLOSED';     color = 'var(--ink-faint)'; }
-    else if (mins >= 570 && mins < 810)                 { label = 'PRE-MARKET'; color = 'var(--neutral)'; }
-    else if (mins >= 810 && mins < 1200)                { label = 'OPEN';       color = 'var(--long)'; }
-    else                                                { label = 'AFTER-HRS';  color = 'var(--neutral)'; }
-    const el = document.getElementById('market-status');
-    if (el){ el.textContent = label; el.style.color = color; el.style.borderColor = color; }
-  })();
-
-  // R:R ratio computation
-  (function(){
-    const entry  = parseFloat(document.querySelector('.stat-val.mono:not(.short):not(.long)')?.textContent.replace('$',''));
-    const stop   = parseFloat(document.querySelector('.stat-val.mono.short')?.textContent.replace('$',''));
-    const target = parseFloat(document.querySelector('.stat-val.mono.long:not(.conf-val)')?.textContent.replace('$',''));
-    const el     = document.getElementById('rr-val');
-    if (!el || isNaN(entry) || isNaN(stop) || isNaN(target)) return;
-    const risk   = Math.abs(entry - stop);
-    const reward = Math.abs(target - entry);
-    if (risk === 0) return;
-    el.textContent = 'R:R  1 : ' + (reward / risk).toFixed(2);
-  })();
-
-  // stock picker toggle
-  (function(){
-    const btn    = document.getElementById('stock-nav-btn');
-    const picker = document.getElementById('stock-picker');
-    if (!btn || !picker) return;
-
-    // mark current ticker chip active
-    const params = new URLSearchParams(location.search);
-    const current = params.get('ticker');
-    if (current) {
-      const chip = picker.querySelector(`.ticker-chip[href*="ticker=${current}"]`);
-      if (chip) chip.classList.add('active');
-    }
-
-    btn.addEventListener('click', e => {
-      e.preventDefault();
-      const isOpen = picker.classList.toggle('open');
-      btn.classList.toggle('on', true);
-    });
-
-    // close when clicking outside
-    document.addEventListener('click', e => {
-      if (!picker.contains(e.target) && e.target !== btn) {
-        picker.classList.remove('open');
-      }
-    });
-  })();
-
-  // direction toggle for open position form
-  function setDir(btn) {
-    btn.closest('.dir-toggle').querySelectorAll('.dir-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
+  // ── Helpers ──────────────────────────────────────────────────
+  function esc(s) {
+    const d = document.createElement('div');
+    d.textContent = s ?? '';
+    return d.innerHTML;
+  }
+  function safeUrl(url) {
+    return (url && url.startsWith('http')) ? url : '#';
   }
 
-  // grid spotlight follows cursor
+  // ── Ticker → TradingView exchange prefix ─────────────────────
+  const EXCHANGE_MAP = {
+    JPM: 'NYSE', GS: 'NYSE', XOM: 'NYSE', CVX: 'NYSE', TSM: 'NYSE',
+  };
+  function tvSymbol(ticker) {
+    const ex = EXCHANGE_MAP[ticker] || 'NASDAQ';
+    return `${ex}:${ticker}`;
+  }
+
+  // ── Market status ────────────────────────────────────────────
+  (function(){
+    const now = new Date();
+    const mins = now.getUTCHours() * 60 + now.getUTCMinutes();
+    const isWeekday = now.getUTCDay() >= 1 && now.getUTCDay() <= 5;
+    let label, color;
+    if (!isWeekday || mins < 570 || mins >= 1260)  { label = 'CLOSED';     color = 'var(--ink-faint)'; }
+    else if (mins >= 570 && mins < 810)             { label = 'PRE-MARKET'; color = 'var(--neutral)'; }
+    else if (mins >= 810 && mins < 1200)            { label = 'OPEN';       color = 'var(--long)'; }
+    else                                            { label = 'AFTER-HRS';  color = 'var(--neutral)'; }
+    const el = document.getElementById('market-status');
+    if (el) { el.textContent = label; el.style.color = color; el.style.borderColor = color; }
+  })();
+
+  // ── Grid spotlight ───────────────────────────────────────────
   document.addEventListener('mousemove', e => {
     document.documentElement.style.setProperty('--mx', e.clientX + 'px');
     document.documentElement.style.setProperty('--my', e.clientY + 'px');
   });
 
-  // ── Effect 1: Typewriter per bullet ────────────────────────────
+  // ── Stock picker toggle ──────────────────────────────────────
   (function(){
-    const items = document.querySelectorAll('.reasoning-list li');
-    if (!items.length) return;
-    const SPEED = 16;
-    const GAP   = 120;
-
-    function typeBullet(el, full, onDone) {
-      el.style.opacity = '1';
-      let i = 0;
-      const span = document.createElement('span');
-      el.appendChild(span);
-      const t = setInterval(() => {
-        i++;
-        span.textContent = full.slice(0, i);
-        if (i >= full.length) { clearInterval(t); onDone && setTimeout(onDone, GAP); }
-      }, SPEED);
-    }
-
-    const texts = Array.from(items).map(li => {
-      const t = li.textContent.trim();
-      li.textContent = '';
-      return t;
+    const btn    = document.getElementById('stock-nav-btn');
+    const picker = document.getElementById('stock-picker');
+    if (!btn || !picker) return;
+    btn.addEventListener('click', e => {
+      e.preventDefault();
+      picker.classList.toggle('open');
     });
-
-    let idx = 0;
-    function next() {
-      if (idx >= items.length) return;
-      typeBullet(items[idx], texts[idx], next);
-      idx++;
-    }
-    setTimeout(next, 300);
+    document.addEventListener('click', e => {
+      if (!picker.contains(e.target) && e.target !== btn)
+        picker.classList.remove('open');
+    });
   })();
 
-  // ── Effect 2: Number scramble → settle on price stats ──────────
-  (function(){
-    const CHARS    = '0123456789$.,';
-    const DELAY    = 350;
-    const DURATION = 700;
-    const statsEl  = document.querySelector('.signal-stats');
+  // ── Direction toggle ─────────────────────────────────────────
+  function setDir(btn) {
+    btn.closest('.dir-toggle').querySelectorAll('.dir-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
 
-    function scramble(el) {
-      const original = el.textContent.trim();
-      const chars = original.split('');
-      const start = performance.now();
-      const tick = (now) => {
-        const elapsed = now - start;
-        const progress = elapsed / DURATION;
-        let result = '';
-        chars.forEach((ch, i) => {
-          const lockThreshold = (i / chars.length);
-          if (progress >= lockThreshold) {
-            result += ch;
-          } else {
-            result += CHARS[Math.floor(Math.random() * CHARS.length)];
-          }
-        });
-        el.textContent = result;
-        if (elapsed < DURATION) requestAnimationFrame(tick);
-        else el.textContent = original;
-      };
-      requestAnimationFrame(tick);
-    }
-
-    setTimeout(() => {
-      if (statsEl) statsEl.style.opacity = '1';
-      document.querySelectorAll('.stat-val.mono').forEach(scramble);
-    }, DELAY);
-  })();
-
-  // ── Effect 3: Confidence count-up ──────────────────────────────
-  (function(){
-    const el = document.querySelector('.conf-val');
-    if (!el) return;
-    const target = parseFloat(el.textContent);
-    const DELAY    = 500;
-    const DURATION = 700;
-    el.textContent = '0.00';
-    setTimeout(() => {
-      const start = performance.now();
-      const tick = (now) => {
-        const t = Math.min((now - start) / DURATION, 1);
-        const ease = 1 - Math.pow(1 - t, 3);
-        el.textContent = (target * ease).toFixed(2);
-        if (t < 1) requestAnimationFrame(tick);
-        else el.textContent = target.toFixed(2);
-      };
-      requestAnimationFrame(tick);
-    }, DELAY);
-  })();
-
-</script>
-
-<script>
-  (function() {
+  // ── TradingView chart ────────────────────────────────────────
+  function loadChart(ticker) {
     const container = document.getElementById('tv-chart-container');
+    container.innerHTML = '';
     const script = document.createElement('script');
     script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
     script.async = true;
     script.innerHTML = JSON.stringify({
       autosize: true,
-      symbol: 'NASDAQ:AAPL',
+      symbol: tvSymbol(ticker),
       interval: '60',
       timezone: 'America/New_York',
       theme: 'dark',
@@ -591,7 +422,328 @@
       support_host: 'https://www.tradingview.com'
     });
     container.appendChild(script);
-  })();
+  }
+
+  // ── Typewriter effect for reasoning bullets ──────────────────
+  let _twTimers = [];
+  function cancelTypewriters() { _twTimers.forEach(clearInterval); _twTimers = []; }
+
+  function typewriterList(items) {
+    cancelTypewriters();
+    const SPEED = 16, GAP = 120;
+    function typeBullet(el, full, onDone) {
+      el.style.opacity = '1';
+      let i = 0;
+      const span = document.createElement('span');
+      el.appendChild(span);
+      const t = setInterval(() => {
+        span.textContent = full.slice(0, ++i);
+        if (i >= full.length) { clearInterval(t); _twTimers = _twTimers.filter(x => x !== t); onDone && setTimeout(onDone, GAP); }
+      }, SPEED);
+      _twTimers.push(t);
+    }
+    let idx = 0;
+    function next() {
+      if (idx >= items.length) return;
+      typeBullet(items[idx], items[idx].dataset.text, next);
+      idx++;
+    }
+    setTimeout(next, 300);
+  }
+
+  // ── Number scramble effect ───────────────────────────────────
+  function scramble(el) {
+    const CHARS = '0123456789$.,', DURATION = 700;
+    const original = el.textContent.trim();
+    const chars = original.split('');
+    const start = performance.now();
+    const tick = now => {
+      const progress = (now - start) / DURATION;
+      el.textContent = chars.map((ch, i) =>
+        progress >= i / chars.length ? ch : CHARS[Math.floor(Math.random() * CHARS.length)]
+      ).join('');
+      if (now - start < DURATION) requestAnimationFrame(tick);
+      else el.textContent = original;
+    };
+    requestAnimationFrame(tick);
+  }
+
+  // ── Confidence count-up ──────────────────────────────────────
+  function confCountUp(el, target) {
+    const DURATION = 700;
+    el.textContent = '0.00';
+    const start = performance.now();
+    const tick = now => {
+      const t = Math.min((now - start) / DURATION, 1);
+      el.textContent = (target * (1 - Math.pow(1 - t, 3))).toFixed(2);
+      if (t < 1) requestAnimationFrame(tick);
+      else el.textContent = target.toFixed(2);
+    };
+    setTimeout(() => requestAnimationFrame(tick), 500);
+  }
+
+  // ── Render signal data into the page ────────────────────────
+  function renderSignal(data, currentPrice = null) {
+    const dir = data.direction || 'NEUTRAL';
+    const dirLower = dir.toLowerCase();
+
+    // Header — show live price if available, fall back to price_at_signal
+    document.getElementById('d-ticker').textContent = data.ticker;
+    document.getElementById('d-exchange').textContent = tvSymbol(data.ticker);
+    const displayPrice = currentPrice ?? data.price_at_signal;
+    const price = displayPrice != null
+      ? '$' + displayPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+      : '—';
+    document.getElementById('d-price').textContent = price;
+    const sigEl = document.getElementById('d-signal');
+    sigEl.textContent = dir;
+    sigEl.className = `sig sig-${dir}`;
+
+    // Timestamps (navbar + panel)
+    if (data.created_at) {
+      const dt = new Date(data.created_at.endsWith('Z') ? data.created_at : data.created_at + 'Z');
+      const ts = dt.toLocaleString('en-US', {
+        timeZone: 'America/Los_Angeles',
+        month: 'short', day: 'numeric',
+        hour: '2-digit', minute: '2-digit',
+        hour12: false,
+      }) + ' PT';
+      document.getElementById('nav-analyzed-at').textContent = ts;
+      document.getElementById('analyzed-at').textContent = ts;
+    }
+
+    // Pattern chip
+    const patternEl = document.getElementById('d-pattern');
+    patternEl.textContent = data.pattern_name || '—';
+    patternEl.className = `pattern-chip ${dirLower}`;
+
+    // Reasoning bullets with typewriter
+    const list = document.getElementById('d-reasoning');
+    list.innerHTML = '';
+    (data.reasoning || []).forEach(line => {
+      const li = document.createElement('li');
+      li.dataset.text = line;
+      li.style.opacity = '0';
+      list.appendChild(li);
+    });
+    typewriterList(Array.from(list.querySelectorAll('li')));
+
+    // Stats
+    const conf = data.confidence_score ?? 0;
+    document.getElementById('d-conf-bar').style.setProperty('--conf', (conf * 100).toFixed(0) + '%');
+    const confEl = document.getElementById('d-conf-val');
+    confEl.className = `stat-val conf-val ${dirLower}`;
+    confEl.textContent = conf.toFixed(2);
+    confCountUp(confEl, conf);
+
+    const fmt = v => v != null ? '$' + v.toFixed(2) : '—';
+    document.getElementById('d-entry').textContent  = fmt(data.price_at_signal);
+    document.getElementById('d-stop').textContent   = fmt(data.stop_loss);
+    document.getElementById('d-target').textContent = fmt(data.target_price);
+
+    // R:R
+    if (data.price_at_signal && data.stop_loss && data.target_price) {
+      const risk   = Math.abs(data.price_at_signal - data.stop_loss);
+      const reward = Math.abs(data.target_price - data.price_at_signal);
+      if (risk > 0)
+        document.getElementById('rr-val').textContent = 'R:R  1 : ' + (reward / risk).toFixed(2);
+    }
+
+    // Scramble price stats after short delay
+    setTimeout(() => {
+      document.querySelector('.signal-stats').style.opacity = '1';
+      ['d-entry', 'd-stop', 'd-target'].forEach(id => scramble(document.getElementById(id)));
+    }, 350);
+
+    // Position form pre-fill
+    document.getElementById('pos-ticker-label').textContent  = data.ticker;
+    document.getElementById('pos-panel-ticker').textContent  = data.ticker;
+    if (data.price_at_signal) document.getElementById('pos-entry').placeholder  = data.price_at_signal.toFixed(2);
+    if (data.stop_loss)       document.getElementById('pos-stop').placeholder   = data.stop_loss.toFixed(2);
+    if (data.target_price)    document.getElementById('pos-target').placeholder = data.target_price.toFixed(2);
+
+    // Pre-select direction toggle from signal
+    document.querySelectorAll('.dir-btn').forEach(b => {
+      b.classList.toggle('active', b.classList.contains(dirLower));
+    });
+  }
+
+  // ── Render news sentiment ────────────────────────────────────
+  function renderNews(newsItems) {
+    const container = document.getElementById('d-news');
+    if (!newsItems.length) {
+      container.innerHTML = '<div style="padding:20px 0;text-align:center;font-family:\'JetBrains Mono\',monospace;font-size:13px;color:var(--ink-faint);">No news in last 24h.</div>';
+      return;
+    }
+    container.innerHTML = newsItems.map(n => {
+      const score = n.sentiment_score ?? 0;
+      const cls   = score > 0.1 ? 'pos' : score < -0.1 ? 'neg' : 'neu';
+      const sign  = score > 0 ? '+' : '';
+      return `
+        <div class="news-row">
+          <span class="dot-sent ${cls}"></span>
+          <div>
+            <div class="headline">${esc(n.title)}</div>
+            <div class="src">${esc(n.source || '—')}</div>
+          </div>
+          <span class="sent-score ${cls}">${sign}${score.toFixed(2)}</span>
+        </div>`;
+    }).join('');
+  }
+
+  // ── Main: fetch and render ───────────────────────────────────
+  async function loadDetail() {
+    const ticker = new URLSearchParams(location.search).get('ticker') || 'NVDA';
+
+    // Mark active picker chip
+    document.querySelectorAll('.picker-chip').forEach(chip => {
+      chip.classList.toggle('active', chip.href.includes(`ticker=${ticker}`));
+    });
+
+    // Load chart immediately (doesn't need API)
+    loadChart(ticker);
+
+    let data, currentPrice = null;
+    try {
+      const [sigRes, priceRes] = await Promise.all([
+        fetch(`/api/signals/${ticker}`),
+        fetch(`/api/price/${ticker}`),
+      ]);
+      if (!sigRes.ok) {
+        document.getElementById('d-ticker').textContent = ticker;
+        document.getElementById('d-news').innerHTML =
+          '<div style="padding:20px 0;color:var(--ink-faint);font-family:\'JetBrains Mono\',monospace;font-size:13px;">No signal found for ' + esc(ticker) + '.</div>';
+        return;
+      }
+      data = await sigRes.json();
+      if (priceRes.ok) {
+        const priceData = await priceRes.json();
+        currentPrice = priceData.price ?? null;
+      }
+    } catch (e) {
+      document.getElementById('d-ticker').textContent = ticker;
+      document.getElementById('d-news').innerHTML =
+        '<div style="padding:20px 0;color:var(--ink-faint);font-family:\'JetBrains Mono\',monospace;font-size:13px;">Failed to load signal data.</div>';
+      return;
+    }
+
+    renderSignal(data, currentPrice);
+    renderNews(data.news || []);
+    loadTickerPositions(ticker, currentPrice);
+  }
+
+  // ── Render ticker positions panel ────────────────────────────
+  // currentPrice is passed in from loadDetail() to avoid a duplicate API call
+  async function loadTickerPositions(ticker, currentPrice = null) {
+    const panel = document.getElementById('pos-panel-ticker').closest('.panel');
+    const listEl = panel.querySelector('.ticker-pos-list') || panel.querySelector('.ticker-pos-empty');
+
+    let positions;
+    try {
+      const res = await fetch(`/api/positions/ticker/${ticker}`);
+      positions = await res.json();
+    } catch (e) { return; }
+
+    const open = positions.filter(p => p.status === 'OPEN');
+    const countEl = panel.querySelector('.src-tag');
+    if (countEl) countEl.textContent = open.length ? `${open.length} open` : 'none open';
+
+    const container = panel.querySelector('.ticker-pos-list') || (() => {
+      const div = document.createElement('div');
+      div.className = 'ticker-pos-list';
+      const empty = panel.querySelector('.ticker-pos-empty');
+      if (empty) empty.replaceWith(div);
+      return div;
+    })();
+
+    if (!open.length) {
+      container.innerHTML = '<div class="ticker-pos-empty">No open positions.</div>';
+      return;
+    }
+
+    container.innerHTML = open.map(p => {
+      // Recalculate float P&L using live price from yfinance
+      let pnl = null, pct = null;
+      if (currentPrice != null) {
+        const entry = p.entry_price;
+        const qty   = p.quantity;
+        pnl = p.direction === 'SHORT'
+          ? (entry - currentPrice) * qty
+          : (currentPrice - entry) * qty;
+        pct = (pnl / (entry * qty)) * 100;
+      }
+
+      const pnlCls = pnl == null ? 'flat' : pnl >= 0 ? 'up' : 'down';
+      const pnlStr = pnl == null ? '—'
+        : `${pnl >= 0 ? '+' : ''}$${Math.abs(pnl).toFixed(2)}<br><small>${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%</small>`;
+
+      const dateStr = p.opened_at
+        ? new Date(p.opened_at + 'Z').toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles', month: 'short', day: 'numeric' })
+        : '—';
+      const dir = p.direction.toLowerCase();
+
+      const slStr  = p.stop_loss    != null ? `SL $${p.stop_loss.toFixed(2)}`    : null;
+      const tpStr  = p.target_price != null ? `TP $${p.target_price.toFixed(2)}` : null;
+      const levels = [slStr, tpStr].filter(Boolean).join('  ·  ');
+
+      return `
+        <div class="ticker-pos-row" data-id="${p.id}">
+          <span class="dir-badge ${dir}">${p.direction}</span>
+          <div class="pos-meta">
+            <span class="pos-entry">entry <b>$${p.entry_price.toFixed(2)}</b></span>
+            <span class="pos-size">${p.quantity} sh · ${dateStr}</span>
+            ${levels ? `<span class="pos-levels">${levels}</span>` : ''}
+          </div>
+          <span class="pos-pnl ${pnlCls}">${pnlStr}</span>
+          <span class="pos-status open">open</span>
+        </div>`;
+    }).join('');
+  }
+
+  // ── Open position form submit ────────────────────────────────
+  document.querySelector('.btn-open-pos').addEventListener('click', async () => {
+    const ticker    = new URLSearchParams(location.search).get('ticker') || 'NVDA';
+    const activeDir = document.querySelector('.dir-btn.active')?.classList.contains('long') ? 'LONG' : 'SHORT';
+    const entryEl   = document.getElementById('pos-entry');
+    const qtyEl     = document.getElementById('pos-qty');
+    const stopEl    = document.getElementById('pos-stop');
+    const targetEl  = document.getElementById('pos-target');
+    const entryVal  = parseFloat(entryEl.value  || entryEl.placeholder);
+    const qtyVal    = parseFloat(qtyEl.value    || qtyEl.placeholder);
+    const stopVal   = parseFloat(stopEl.value   || stopEl.placeholder)   || null;
+    const targetVal = parseFloat(targetEl.value || targetEl.placeholder) || null;
+
+    if (!entryVal || !qtyVal) {
+      alert('Entry price and size are required.');
+      return;
+    }
+
+    const btn = document.querySelector('.btn-open-pos');
+    btn.textContent = 'OPENING…';
+    btn.disabled = true;
+
+    try {
+      const res = await fetch('/api/positions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ticker, direction: activeDir,
+          entry_price: entryVal, quantity: qtyVal,
+          stop_loss: stopVal, target_price: targetVal,
+        }),
+      });
+      if (!res.ok) throw new Error(await res.text());
+      btn.textContent = 'OPENED ✓';
+      [entryEl, qtyEl, stopEl, targetEl].forEach(i => i.value = '');
+      setTimeout(() => { btn.textContent = 'CONFIRM OPEN'; btn.disabled = false; }, 2000);
+      loadTickerPositions(ticker);
+    } catch (e) {
+      btn.textContent = 'ERROR — retry';
+      btn.disabled = false;
+    }
+  });
+
+  loadDetail();
 </script>
 
 </body>

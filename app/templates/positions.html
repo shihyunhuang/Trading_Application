@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../static/css/styles.css" />
+<link rel="stylesheet" href="/static/css/styles.css" />
 
 <style>
   /* positions page-specific */
@@ -228,7 +228,7 @@
 
   <div class="navbar">
     <div class="brand">
-      <a class="brand-logo" href="dashboard.html">
+      <a class="brand-logo" href="/dashboard">
         <svg width="28" height="28" viewBox="0 0 22 22" fill="none">
           <polyline points="2,17 7,10 12,13 20,4" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
           <circle cx="20" cy="4" r="2.2" fill="var(--long)"/>
@@ -236,10 +236,10 @@
         <span class="brand-name">signal<span class="brand-dot">·</span>desk</span>
       </a>
       <nav class="nav-links">
-        <a href="dashboard.html">Dashboard</a>
-        <a href="detail.html?ticker=NVDA">Stock</a>
-        <a href="news.html">News</a>
-        <a href="positions.html" class="on">Positions</a>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/stock?ticker=NVDA">Stock</a>
+        <a href="/news">News</a>
+        <a href="/positions" class="on">Positions</a>
       </nav>
     </div>
     <div class="nav-right">
@@ -249,236 +249,65 @@
 
   <div class="content-panel">
 
-    <!-- summary strip -->
-    <div class="pos-summary">
+    <!-- summary strip — filled by JS -->
+    <div class="pos-summary" id="pos-summary">
       <div class="pos-stat">
         <span class="lbl">Open</span>
-        <span class="val" data-count="3" data-fmt="int">3</span>
+        <span class="val" id="sum-open">—</span>
       </div>
       <div class="pos-divider"></div>
       <div class="pos-stat">
         <span class="lbl">Realized P&L</span>
-        <span class="val up" data-count="1240" data-fmt="pnl">+$1,240</span>
+        <span class="val" id="sum-pnl">—</span>
       </div>
       <div class="pos-divider"></div>
       <div class="pos-stat">
         <span class="lbl">Win Rate</span>
-        <span class="val" data-count="67" data-fmt="pct">67%</span>
+        <span class="val" id="sum-wr">—</span>
       </div>
       <div class="pos-divider"></div>
       <div class="pos-stat">
         <span class="lbl">Avg Hold</span>
-        <span class="val" data-count="3.2" data-fmt="days">3.2d</span>
+        <span class="val" id="sum-hold">—</span>
       </div>
     </div>
 
-    <!-- open positions -->
-    <div class="pos-section open-pos open">
+    <!-- open positions — rendered by JS -->
+    <div class="pos-section open-pos open" id="section-open">
       <div class="pos-section-head" onclick="toggleSection(this)">
         <span class="pos-caret">›</span>
         <span class="pos-section-title">Open</span>
-        <span class="pos-section-count"><b>3</b> positions</span>
+        <span class="pos-section-count" id="open-count"><b>0</b> positions</span>
       </div>
       <div class="pos-section-body">
         <table class="pos-table">
           <thead>
             <tr>
-              <th>Ticker</th>
-              <th>Dir</th>
-              <th>Entry</th>
-              <th>Size</th>
-              <th>Stop / Target</th>
-              <th>Opened</th>
-              <th>Float P&L</th>
-              <th></th>
+              <th>Ticker</th><th>Dir</th><th>Entry</th><th>Size</th>
+              <th>Stop / Target</th><th>Opened</th><th>Float P&L</th><th></th>
             </tr>
           </thead>
-          <tbody>
-            <tr>
-              <td><span class="pos-ticker">NVDA</span></td>
-              <td><span class="dir-badge long">LONG</span></td>
-              <td><span class="pos-mono"><b>$878.40</b></span></td>
-              <td><span class="pos-mono"><b>20</b> sh</span></td>
-              <td>
-                <div class="pos-sl-tp">
-                  <span class="pos-sl"><span class="tag">SL</span>$845.00</span>
-                  <span class="pos-tp"><span class="tag">TP</span>$940.00</span>
-                </div>
-              </td>
-              <td><span class="pos-time">May 15 · 10:32</span></td>
-              <td>
-                <div class="pos-pnl up">
-                  <span class="amt">+$312.00</span>
-                  <span class="pct">+1.78%</span>
-                </div>
-              </td>
-              <td><button class="btn-close-pos">Close</button></td>
-            </tr>
-            <tr>
-              <td><span class="pos-ticker">JPM</span></td>
-              <td><span class="dir-badge long">LONG</span></td>
-              <td><span class="pos-mono"><b>$197.50</b></span></td>
-              <td><span class="pos-mono"><b>50</b> sh</span></td>
-              <td>
-                <div class="pos-sl-tp">
-                  <span class="pos-sl"><span class="tag">SL</span>$190.00</span>
-                  <span class="pos-tp"><span class="tag">TP</span>$215.00</span>
-                </div>
-              </td>
-              <td><span class="pos-time">May 16 · 14:05</span></td>
-              <td>
-                <div class="pos-pnl up">
-                  <span class="amt">+$120.00</span>
-                  <span class="pct">+1.22%</span>
-                </div>
-              </td>
-              <td><button class="btn-close-pos">Close</button></td>
-            </tr>
-            <tr>
-              <td><span class="pos-ticker">TSLA</span></td>
-              <td><span class="dir-badge short">SHORT</span></td>
-              <td><span class="pos-mono"><b>$174.20</b></span></td>
-              <td><span class="pos-mono"><b>30</b> sh</span></td>
-              <td>
-                <div class="pos-sl-tp">
-                  <span class="pos-sl"><span class="tag">SL</span>$182.00</span>
-                  <span class="pos-tp"><span class="tag">TP</span>$155.00</span>
-                </div>
-              </td>
-              <td><span class="pos-time">May 17 · 09:48</span></td>
-              <td>
-                <div class="pos-pnl down">
-                  <span class="amt">−$66.00</span>
-                  <span class="pct">−1.26%</span>
-                </div>
-              </td>
-              <td><button class="btn-close-pos">Close</button></td>
-            </tr>
-          </tbody>
+          <tbody id="open-tbody"></tbody>
         </table>
       </div>
     </div>
 
-    <!-- closed / history -->
-    <div class="pos-section closed-pos open">
+    <!-- history — rendered by JS -->
+    <div class="pos-section closed-pos open" id="section-history">
       <div class="pos-section-head" onclick="toggleSection(this)">
         <span class="pos-caret">›</span>
         <span class="pos-section-title">History</span>
-        <span class="pos-section-count"><b>6</b> closed</span>
+        <span class="pos-section-count" id="history-count"><b>0</b> closed</span>
       </div>
       <div class="pos-section-body">
         <table class="pos-table">
           <thead>
             <tr>
-              <th>Ticker</th>
-              <th>Dir</th>
-              <th>Entry</th>
-              <th>Exit</th>
-              <th>Size</th>
-              <th>Opened</th>
-              <th>Closed</th>
-              <th>Duration</th>
-              <th>P&L</th>
+              <th>Ticker</th><th>Dir</th><th>Entry</th><th>Exit</th>
+              <th>Size</th><th>Opened</th><th>Closed</th><th>Duration</th><th>P&L</th>
             </tr>
           </thead>
-          <tbody>
-            <tr>
-              <td><span class="pos-ticker">AMD</span></td>
-              <td><span class="dir-badge short">SHORT</span></td>
-              <td><span class="pos-mono"><b>$162.30</b></span></td>
-              <td><span class="pos-mono"><b>$148.90</b></span></td>
-              <td><span class="pos-mono"><b>40</b> sh</span></td>
-              <td><span class="pos-time">May 10 · 11:15</span></td>
-              <td><span class="pos-time">May 13 · 14:22</span></td>
-              <td><span class="pos-duration">3d 3h</span></td>
-              <td>
-                <div class="pos-pnl up">
-                  <span class="amt">+$536.00</span>
-                  <span class="pct">+8.25%</span>
-                </div>
-              </td>
-            </tr>
-            <tr>
-              <td><span class="pos-ticker">AAPL</span></td>
-              <td><span class="dir-badge long">LONG</span></td>
-              <td><span class="pos-mono"><b>$208.10</b></span></td>
-              <td><span class="pos-mono"><b>$214.60</b></span></td>
-              <td><span class="pos-mono"><b>25</b> sh</span></td>
-              <td><span class="pos-time">May 11 · 09:30</span></td>
-              <td><span class="pos-time">May 14 · 10:45</span></td>
-              <td><span class="pos-duration">3d 1h</span></td>
-              <td>
-                <div class="pos-pnl up">
-                  <span class="amt">+$162.50</span>
-                  <span class="pct">+3.12%</span>
-                </div>
-              </td>
-            </tr>
-            <tr>
-              <td><span class="pos-ticker">COIN</span></td>
-              <td><span class="dir-badge short">SHORT</span></td>
-              <td><span class="pos-mono"><b>$218.40</b></span></td>
-              <td><span class="pos-mono"><b>$212.80</b></span></td>
-              <td><span class="pos-mono"><b>15</b> sh</span></td>
-              <td><span class="pos-time">May 12 · 13:00</span></td>
-              <td><span class="pos-time">May 13 · 09:31</span></td>
-              <td><span class="pos-duration">20h</span></td>
-              <td>
-                <div class="pos-pnl up">
-                  <span class="amt">+$84.00</span>
-                  <span class="pct">+2.56%</span>
-                </div>
-              </td>
-            </tr>
-            <tr>
-              <td><span class="pos-ticker">PLTR</span></td>
-              <td><span class="dir-badge long">LONG</span></td>
-              <td><span class="pos-mono"><b>$23.80</b></span></td>
-              <td><span class="pos-mono"><b>$22.10</b></span></td>
-              <td><span class="pos-mono"><b>100</b> sh</span></td>
-              <td><span class="pos-time">May 09 · 10:20</span></td>
-              <td><span class="pos-time">May 11 · 11:05</span></td>
-              <td><span class="pos-duration">2d 1h</span></td>
-              <td>
-                <div class="pos-pnl down">
-                  <span class="amt">−$170.00</span>
-                  <span class="pct">−7.14%</span>
-                </div>
-              </td>
-            </tr>
-            <tr>
-              <td><span class="pos-ticker">XOM</span></td>
-              <td><span class="dir-badge long">LONG</span></td>
-              <td><span class="pos-mono"><b>$112.50</b></span></td>
-              <td><span class="pos-mono"><b>$116.20</b></span></td>
-              <td><span class="pos-mono"><b>60</b> sh</span></td>
-              <td><span class="pos-time">May 08 · 09:35</span></td>
-              <td><span class="pos-time">May 10 · 15:55</span></td>
-              <td><span class="pos-duration">2d 6h</span></td>
-              <td>
-                <div class="pos-pnl up">
-                  <span class="amt">+$222.00</span>
-                  <span class="pct">+3.29%</span>
-                </div>
-              </td>
-            </tr>
-            <tr>
-              <td><span class="pos-ticker">NFLX</span></td>
-              <td><span class="dir-badge short">SHORT</span></td>
-              <td><span class="pos-mono"><b>$645.00</b></span></td>
-              <td><span class="pos-mono"><b>$651.80</b></span></td>
-              <td><span class="pos-mono"><b>10</b> sh</span></td>
-              <td><span class="pos-time">May 13 · 14:30</span></td>
-              <td><span class="pos-time">May 14 · 10:00</span></td>
-              <td><span class="pos-duration">19h</span></td>
-              <td>
-                <div class="pos-pnl down">
-                  <span class="amt">−$68.00</span>
-                  <span class="pct">−1.05%</span>
-                </div>
-              </td>
-            </tr>
-          </tbody>
+          <tbody id="history-tbody"></tbody>
         </table>
       </div>
     </div>
@@ -488,64 +317,225 @@
 </div><!-- /.canvas -->
 
 <script>
-  // market status
+  // ── Market status ────────────────────────────────────────────
   (function(){
     const now = new Date();
-    const utcH = now.getUTCHours(), utcM = now.getUTCMinutes();
-    const mins = utcH * 60 + utcM;
+    const mins = now.getUTCHours() * 60 + now.getUTCMinutes();
     const isWeekday = now.getUTCDay() >= 1 && now.getUTCDay() <= 5;
     let label, color;
-    if (!isWeekday || mins < 570 || mins >= 1260)      { label = 'CLOSED';     color = 'var(--ink-faint)'; }
-    else if (mins >= 570 && mins < 810)                 { label = 'PRE-MARKET'; color = 'var(--neutral)'; }
-    else if (mins >= 810 && mins < 1200)                { label = 'OPEN';       color = 'var(--long)'; }
-    else                                                { label = 'AFTER-HRS';  color = 'var(--neutral)'; }
+    if (!isWeekday || mins < 570 || mins >= 1260)  { label = 'CLOSED';     color = 'var(--ink-faint)'; }
+    else if (mins >= 570 && mins < 810)             { label = 'PRE-MARKET'; color = 'var(--neutral)'; }
+    else if (mins >= 810 && mins < 1200)            { label = 'OPEN';       color = 'var(--long)'; }
+    else                                            { label = 'AFTER-HRS';  color = 'var(--neutral)'; }
     const el = document.getElementById('market-status');
     if (el){ el.textContent = label; el.style.color = color; el.style.borderColor = color; }
   })();
 
-  // section accordion toggle
-  function toggleSection(head) {
-    head.closest('.pos-section').classList.toggle('open');
-  }
-
-  // summary count-up
-  (function(){
-    const formatters = {
-      int:  v => Math.round(v).toString(),
-      pnl:  v => '+$' + Math.round(v).toLocaleString(),
-      pct:  v => Math.round(v) + '%',
-      days: v => v.toFixed(1) + 'd',
-    };
-    function countUp(el, target, duration, fmt) {
-      const start = performance.now();
-      function step(now) {
-        const p = Math.min((now - start) / duration, 1);
-        const eased = 1 - Math.pow(1 - p, 3);
-        el.textContent = formatters[fmt](eased * target);
-        if (p < 1) requestAnimationFrame(step);
-      }
-      requestAnimationFrame(step);
-    }
-    document.querySelectorAll('.pos-stat .val[data-count]').forEach((el, i) => {
-      const target = parseFloat(el.dataset.count);
-      const fmt    = el.dataset.fmt;
-      el.textContent = formatters[fmt](0);
-      setTimeout(() => countUp(el, target, 900, fmt), i * 120);
-    });
-  })();
-
-  // table row stagger entrance
-  (function(){
-    document.querySelectorAll('.pos-table tbody tr').forEach((row, i) => {
-      row.style.animationDelay = (i * 45) + 'ms';
-    });
-  })();
-
-  // grid spotlight follows cursor
+  // ── Grid spotlight ───────────────────────────────────────────
   document.addEventListener('mousemove', e => {
     document.documentElement.style.setProperty('--mx', e.clientX + 'px');
     document.documentElement.style.setProperty('--my', e.clientY + 'px');
   });
+
+  function toggleSection(head) {
+    head.closest('.pos-section').classList.toggle('open');
+  }
+
+  // ── Helpers ──────────────────────────────────────────────────
+  function fmtDate(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso.endsWith('Z') ? iso : iso + 'Z');
+    return d.toLocaleString('en-US', {
+      timeZone: 'America/Los_Angeles',
+      month: 'short', day: 'numeric',
+      hour: '2-digit', minute: '2-digit',
+      hour12: false,
+    }) + ' PT';
+  }
+
+  function fmtDuration(openIso, closeIso) {
+    if (!openIso || !closeIso) return '—';
+    const ms = new Date(closeIso.endsWith('Z') ? closeIso : closeIso + 'Z')
+             - new Date(openIso.endsWith('Z') ? openIso : openIso + 'Z');
+    const h  = Math.floor(ms / 3600000);
+    const d  = Math.floor(h / 24);
+    return d > 0 ? `${d}d ${h % 24}h` : `${h}h`;
+  }
+
+  function fmtPnl(pnl, pct) {
+    if (pnl == null) return { cls: 'flat', amt: '—', pct: '' };
+    const cls = pnl >= 0 ? 'up' : 'down';
+    const sign = pnl >= 0 ? '+' : '−';
+    return {
+      cls,
+      amt: `${sign}$${Math.abs(pnl).toFixed(2)}`,
+      pct: `${sign}${Math.abs(pct ?? 0).toFixed(2)}%`,
+    };
+  }
+
+  function countUp(el, target, fmt, delay = 0) {
+    const DURATION = 900;
+    setTimeout(() => {
+      const start = performance.now();
+      const step = now => {
+        const ease = 1 - Math.pow(1 - Math.min((now - start) / DURATION, 1), 3);
+        el.textContent = fmt(target * ease);
+        if (now - start < DURATION) requestAnimationFrame(step);
+        else el.textContent = fmt(target);
+      };
+      requestAnimationFrame(step);
+    }, delay);
+  }
+
+  // ── Close position ───────────────────────────────────────────
+  async function closePosition(id) {
+    const exitStr = prompt('Exit price:');
+    if (!exitStr) return;
+    const exit_price = parseFloat(exitStr);
+    if (isNaN(exit_price)) { alert('Invalid price.'); return; }
+
+    const res = await fetch(`/api/positions/${id}/close`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ exit_price }),
+    });
+    if (res.ok) loadPositions();
+    else alert('Failed to close position.');
+  }
+
+  // ── Render ───────────────────────────────────────────────────
+  function renderOpen(positions, livePrices = {}) {
+    const tbody = document.getElementById('open-tbody');
+    const count = document.getElementById('open-count');
+    count.innerHTML = `<b>${positions.length}</b> position${positions.length !== 1 ? 's' : ''}`;
+
+    if (!positions.length) {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:24px 28px;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--ink-faint);">No open positions.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = positions.map((p, i) => {
+      const dir = p.direction.toLowerCase();
+
+      // Recalculate float P&L using live price; fall back to API value if price unavailable
+      const currentPrice = livePrices[p.ticker] ?? null;
+      let floatPnl = p.float_pnl, floatPct = p.float_pct;
+      if (currentPrice != null) {
+        const entry = p.entry_price, qty = p.quantity;
+        floatPnl = p.direction === 'SHORT'
+          ? (entry - currentPrice) * qty
+          : (currentPrice - entry) * qty;
+        floatPct = (floatPnl / (entry * qty)) * 100;
+      }
+      const { cls, amt, pct } = fmtPnl(floatPnl, floatPct);
+      const sl = p.stop_loss   ? `<span class="pos-sl"><span class="tag">SL</span>$${p.stop_loss.toFixed(2)}</span>` : '<span class="pos-sl">—</span>';
+      const tp = p.target_price ? `<span class="pos-tp"><span class="tag">TP</span>$${p.target_price.toFixed(2)}</span>` : '<span class="pos-tp">—</span>';
+      return `<tr style="animation-delay:${i * 45}ms">
+        <td><a class="pos-ticker" href="/stock?ticker=${p.ticker}" style="text-decoration:none;color:inherit">${p.ticker}</a></td>
+        <td><span class="dir-badge ${dir}">${p.direction}</span></td>
+        <td><span class="pos-mono"><b>$${p.entry_price.toFixed(2)}</b></span></td>
+        <td><span class="pos-mono"><b>${p.quantity}</b> sh</span></td>
+        <td><div class="pos-sl-tp">${sl}${tp}</div></td>
+        <td><span class="pos-time">${fmtDate(p.opened_at)}</span></td>
+        <td><div class="pos-pnl ${cls}"><span class="amt">${amt}</span><span class="pct">${pct}</span></div></td>
+        <td><button class="btn-close-pos" onclick="closePosition(${p.id})">Close</button></td>
+      </tr>`;
+    }).join('');
+  }
+
+  function renderHistory(positions) {
+    const tbody = document.getElementById('history-tbody');
+    const count = document.getElementById('history-count');
+    count.innerHTML = `<b>${positions.length}</b> closed`;
+
+    if (!positions.length) {
+      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:24px 28px;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--ink-faint);">No closed positions yet.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = positions.map((p, i) => {
+      const dir = p.direction.toLowerCase();
+      const { cls, amt, pct } = fmtPnl(p.realized_pnl,
+        p.realized_pnl != null && p.entry_price
+          ? (p.realized_pnl / (p.entry_price * p.quantity)) * 100
+          : null);
+      return `<tr style="animation-delay:${i * 45}ms">
+        <td><a class="pos-ticker" href="/stock?ticker=${p.ticker}" style="text-decoration:none;color:inherit">${p.ticker}</a></td>
+        <td><span class="dir-badge ${dir}">${p.direction}</span></td>
+        <td><span class="pos-mono"><b>$${p.entry_price.toFixed(2)}</b></span></td>
+        <td><span class="pos-mono"><b>$${p.exit_price?.toFixed(2) ?? '—'}</b></span></td>
+        <td><span class="pos-mono"><b>${p.quantity}</b> sh</span></td>
+        <td><span class="pos-time">${fmtDate(p.opened_at)}</span></td>
+        <td><span class="pos-time">${fmtDate(p.closed_at)}</span></td>
+        <td><span class="pos-duration">${fmtDuration(p.opened_at, p.closed_at)}</span></td>
+        <td><div class="pos-pnl ${cls}"><span class="amt">${amt}</span><span class="pct">${pct}</span></div></td>
+      </tr>`;
+    }).join('');
+  }
+
+  function renderSummary(open, closed) {
+    const openCount  = open.length;
+    const realizedPnl = closed.reduce((s, p) => s + (p.realized_pnl ?? 0), 0);
+    const wins       = closed.filter(p => (p.realized_pnl ?? 0) > 0).length;
+    const winRate    = closed.length ? (wins / closed.length) * 100 : 0;
+
+    const holdMs = closed
+      .filter(p => p.opened_at && p.closed_at)
+      .map(p => new Date(p.closed_at + 'Z') - new Date(p.opened_at + 'Z'));
+    const avgHoldDays = holdMs.length
+      ? holdMs.reduce((a, b) => a + b, 0) / holdMs.length / 86400000
+      : 0;
+
+    const openEl = document.getElementById('sum-open');
+    const pnlEl  = document.getElementById('sum-pnl');
+    const wrEl   = document.getElementById('sum-wr');
+    const holdEl = document.getElementById('sum-hold');
+
+    countUp(openEl, openCount, v => Math.round(v).toString(), 0);
+
+    const pnlSign = realizedPnl >= 0 ? '+' : '−';
+    pnlEl.className = `val ${realizedPnl >= 0 ? 'up' : 'down'}`;
+    countUp(pnlEl, Math.abs(realizedPnl), v => `${pnlSign}$${Math.round(v).toLocaleString()}`, 120);
+
+    countUp(wrEl, winRate, v => Math.round(v) + '%', 240);
+    countUp(holdEl, avgHoldDays, v => v.toFixed(1) + 'd', 360);
+  }
+
+  // ── Main ─────────────────────────────────────────────────────
+  async function loadPositions() {
+    let positions;
+    try {
+      const res = await fetch('/api/positions');
+      positions = await res.json();
+    } catch (e) {
+      document.getElementById('open-tbody').innerHTML =
+        `<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--ink-faint);font-family:'JetBrains Mono',monospace;font-size:13px;">Failed to load positions.</td></tr>`;
+      return;
+    }
+
+    const open   = positions.filter(p => p.status === 'OPEN');
+    const closed = positions.filter(p => p.status === 'CLOSED');
+
+    // Fetch live prices for all open tickers in parallel
+    const uniqueTickers = [...new Set(open.map(p => p.ticker))];
+    const priceEntries = await Promise.all(
+      uniqueTickers.map(async ticker => {
+        try {
+          const r = await fetch(`/api/price/${ticker}`);
+          if (!r.ok) return [ticker, null];
+          const d = await r.json();
+          return [ticker, d.price ?? null];
+        } catch { return [ticker, null]; }
+      })
+    );
+    const livePrices = Object.fromEntries(priceEntries);
+
+    renderSummary(open, closed);
+    renderOpen(open, livePrices);
+    renderHistory(closed);
+  }
+
+  loadPositions();
 </script>
 
 </body>

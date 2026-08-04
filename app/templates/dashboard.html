@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../static/css/styles.css" />
+<link rel="stylesheet" href="/static/css/styles.css" />
 
 <style>
   /* ── dashboard-specific ── */
@@ -367,7 +367,7 @@
 
   <div class="navbar">
       <div class="brand">
-        <a class="brand-logo" href="dashboard.html">
+        <a class="brand-logo" href="/dashboard">
           <svg width="28" height="28" viewBox="0 0 22 22" fill="none">
             <polyline points="2,17 7,10 12,13 20,4" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
             <circle cx="20" cy="4" r="2.2" fill="var(--long)"/>
@@ -375,18 +375,18 @@
           <span class="brand-name">signal<span class="brand-dot">·</span>desk</span>
         </a>
         <nav class="nav-links">
-          <a href="dashboard.html" class="on">Dashboard</a>
-          <a href="detail.html">Stock</a>
-          <a href="news.html">News</a>
-          <a href="positions.html">Positions</a>
+          <a href="/dashboard" class="on">Dashboard</a>
+          <a href="/stock">Stock</a>
+          <a href="/news">News</a>
+          <a href="/positions">Positions</a>
         </nav>
       </div>
       <div class="nav-right">
         <span class="nav-time">
           <span class="lbl">last analysis</span>
           <span class="val">
-            <b>2026-05-13</b>
-            <b id="clock">09<span class="blink">:</span>31<span class="blink">:</span>42</b>
+            <b id="last-date">—</b>
+            <b id="last-time">—</b>
             <span style="color:var(--ink-faint)">UTC</span>
           </span>
         </span>
@@ -409,361 +409,259 @@
       <div class="breadth-segments" id="breadth-segs"></div>
     </div>
 
-    <!-- ─── signal groups ─── -->
-    <div class="signal-groups">
-
-      <!-- LONG -->
-      <section class="group long open" data-group="long">
-        <header class="group-head" onclick="toggleGroup(this)">
-          <span class="caret">›</span>
-          <span class="gname">LONG</span>
-          <span class="gcount"><b>6</b>positions</span>
-          <div class="gmid">
-            <span class="gmove up"><span class="lbl">today</span>+1.42%</span>
-            <svg class="sparkline" viewBox="0 0 220 72" preserveAspectRatio="none" data-spark="long"></svg>
-          </div>
-          <div class="gmeta">
-            <span class="num plus">+2</span>
-            <span class="sub">new since last run</span>
-          </div>
-        </header>
-        <div class="group-body">
-          <div class="group-body-inner">
-            <div class="ticker-list">
-              <a class="t-row" href="detail.html">
-                <span class="idx">01</span>
-                <span class="t-sym">AAPL</span>
-                <span class="t-price">$212.44</span>
-                <span class="t-reason">Breakout above 200d MA on expanding volume; services guidance strong.</span>
-                <span class="t-change up">+1.81%</span>
-                <span class="t-arrow">→</span>
-              </a>
-              <a class="t-row" href="detail.html">
-                <span class="idx">02</span>
-                <span class="t-sym">NVDA <span class="new-pill mono">NEW</span></span>
-                <span class="t-price">$1,184.20</span>
-                <span class="t-reason">Datacenter momentum still expanding; supply chain calm into H2.</span>
-                <span class="t-change up">+2.34%</span>
-                <span class="t-arrow">→</span>
-              </a>
-              <a class="t-row" href="detail.html">
-                <span class="idx">03</span>
-                <span class="t-sym">MSFT</span>
-                <span class="t-price">$442.18</span>
-                <span class="t-reason">Azure AI re-acceleration confirmed by partner channel checks.</span>
-                <span class="t-change up">+0.92%</span>
-                <span class="t-arrow">→</span>
-              </a>
-              <a class="t-row" href="detail.html">
-                <span class="idx">04</span>
-                <span class="t-sym">AMZN</span>
-                <span class="t-price">$189.77</span>
-                <span class="t-reason">AWS reaccel plus retail margin trending up two quarters in a row.</span>
-                <span class="t-change up">+1.05%</span>
-                <span class="t-arrow">→</span>
-              </a>
-              <a class="t-row" href="detail.html">
-                <span class="idx">05</span>
-                <span class="t-sym">NFLX</span>
-                <span class="t-price">$678.04</span>
-                <span class="t-reason">Ad-tier inflection plus password sharing tailwind intact.</span>
-                <span class="t-change up">+0.41%</span>
-                <span class="t-arrow">→</span>
-              </a>
-              <a class="t-row" href="detail.html">
-                <span class="idx">06</span>
-                <span class="t-sym">JPM <span class="new-pill mono">NEW</span></span>
-                <span class="t-price">$199.88</span>
-                <span class="t-reason">NII guide raise plus buyback authorization expected on deck.</span>
-                <span class="t-change up">+1.99%</span>
-                <span class="t-arrow">→</span>
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- SHORT -->
-      <section class="group short" data-group="short">
-        <header class="group-head" onclick="toggleGroup(this)">
-          <span class="caret">›</span>
-          <span class="gname">SHORT</span>
-          <span class="gcount"><b>3</b>positions</span>
-          <div class="gmid">
-            <span class="gmove down"><span class="lbl">today</span>−0.86%</span>
-            <svg class="sparkline" viewBox="0 0 220 72" preserveAspectRatio="none" data-spark="short"></svg>
-          </div>
-          <div class="gmeta">
-            <span class="num plus">+1</span>
-            <span class="sub">new since last run</span>
-          </div>
-        </header>
-        <div class="group-body">
-          <div class="group-body-inner">
-            <div class="ticker-list">
-              <a class="t-row" href="detail.html">
-                <span class="idx">01</span>
-                <span class="t-sym">TSLA</span>
-                <span class="t-price">$172.05</span>
-                <span class="t-reason">Margin compression flagged by supplier checks; delivery miss risk.</span>
-                <span class="t-change down">−1.42%</span>
-                <span class="t-arrow">→</span>
-              </a>
-              <a class="t-row" href="detail.html">
-                <span class="idx">02</span>
-                <span class="t-sym">AMD <span class="new-pill mono">NEW</span></span>
-                <span class="t-price">$148.92</span>
-                <span class="t-reason">MI300 ramp slower than priced; PC tailwind already fading.</span>
-                <span class="t-change down">−0.78%</span>
-                <span class="t-arrow">→</span>
-              </a>
-              <a class="t-row" href="detail.html">
-                <span class="idx">03</span>
-                <span class="t-sym">COIN</span>
-                <span class="t-price">$211.55</span>
-                <span class="t-reason">BTC range-bound; trading volume estimates trimmed by sell-side.</span>
-                <span class="t-change down">−0.38%</span>
-                <span class="t-arrow">→</span>
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- NEUTRAL -->
-      <section class="group neutral" data-group="neutral">
-        <header class="group-head" onclick="toggleGroup(this)">
-          <span class="caret">›</span>
-          <span class="gname">NEUTRAL</span>
-          <span class="gcount"><b>3</b>positions</span>
-          <div class="gmid">
-            <span class="gmove flat"><span class="lbl">today</span>+0.11%</span>
-            <svg class="sparkline" viewBox="0 0 220 72" preserveAspectRatio="none" data-spark="neutral"></svg>
-          </div>
-          <div class="gmeta">
-            <span class="num zero">0</span>
-            <span class="sub">new since last run</span>
-          </div>
-        </header>
-        <div class="group-body">
-          <div class="group-body-inner">
-            <div class="ticker-list">
-              <a class="t-row" href="detail.html">
-                <span class="idx">01</span>
-                <span class="t-sym">META</span>
-                <span class="t-price">$498.61</span>
-                <span class="t-reason">Reels monetizing well but capex overhang persists into Q3.</span>
-                <span class="t-change up">+0.22%</span>
-                <span class="t-arrow">→</span>
-              </a>
-              <a class="t-row" href="detail.html">
-                <span class="idx">02</span>
-                <span class="t-sym">GOOGL</span>
-                <span class="t-price">$178.30</span>
-                <span class="t-reason">Search resilient; AI cannibalization risk balanced for now.</span>
-                <span class="t-change up">+0.08%</span>
-                <span class="t-arrow">→</span>
-              </a>
-              <a class="t-row" href="detail.html">
-                <span class="idx">03</span>
-                <span class="t-sym">DIS</span>
-                <span class="t-price">$103.41</span>
-                <span class="t-reason">Parks softening offset by streaming profitability turn.</span>
-                <span class="t-change down">−0.04%</span>
-                <span class="t-arrow">→</span>
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
-
-    </div>
+    <!-- ─── signal groups — rendered by JS from /api/dashboard ─── -->
+    <div class="signal-groups" id="signal-groups"></div>
 
   </div><!-- /.content-panel -->
 
 </div><!-- /.canvas -->
 
 <script>
-  function toggleGroup(headerEl){
-    const group = headerEl.parentElement;
-    group.classList.toggle('open');
-    if (group.classList.contains('open')) {
-      group.querySelectorAll('.t-row.is-new').forEach(row => {
-        row.classList.remove('is-new');
-        void row.offsetWidth; // force reflow to restart animation
-        row.classList.add('is-new');
-      });
-    }
-  }
+  // ── Market status ────────────────────────────────────────────
+  (function(){
+    const now = new Date();
+    const mins = now.getUTCHours() * 60 + now.getUTCMinutes();
+    const isWeekday = now.getUTCDay() >= 1 && now.getUTCDay() <= 5;
+    let label, color;
+    if (!isWeekday || mins < 570 || mins >= 1260)  { label = 'CLOSED';     color = 'var(--ink-faint)'; }
+    else if (mins >= 570 && mins < 810)             { label = 'PRE-MARKET'; color = 'var(--neutral)'; }
+    else if (mins >= 810 && mins < 1200)            { label = 'OPEN';       color = 'var(--long)'; }
+    else                                            { label = 'AFTER-HRS';  color = 'var(--neutral)'; }
+    const el = document.getElementById('market-status');
+    if (el){ el.textContent = label; el.style.color = color; el.style.borderColor = color; }
+  })();
+
+  // ── Grid spotlight ───────────────────────────────────────────
+  document.addEventListener('mousemove', e => {
+    document.documentElement.style.setProperty('--mx', e.clientX + 'px');
+    document.documentElement.style.setProperty('--my', e.clientY + 'px');
+  });
 
   // ── Sparkline generator ──────────────────────────────────────
-  function makeSpark(svg, color, seed, trend){
+  function makeSpark(svg, color, seed, trend) {
     const N = 30, W = 220, H = 72, pad = 4;
     let v = 0.5, s = seed;
     const pts = [];
-    for (let i = 0; i < N; i++){
+    for (let i = 0; i < N; i++) {
       s = (s * 9301 + 49297) % 233280;
-      const r = s / 233280;
-      v += (r - 0.5) * 0.22 + trend * 0.015;
+      v += (s / 233280 - 0.5) * 0.22 + trend * 0.015;
       v = Math.max(0.05, Math.min(0.95, v));
       pts.push(v);
     }
-    const xs = i => pad + i * ((W - pad*2) / (N-1));
-    const ys = v => pad + (1 - v) * (H - pad*2);
-
-    const linePath = pts.map((v,i) => `${i===0?'M':'L'} ${xs(i).toFixed(2)} ${ys(v).toFixed(2)}`).join(' ');
+    const xs = i => pad + i * ((W - pad * 2) / (N - 1));
+    const ys = v => pad + (1 - v) * (H - pad * 2);
+    const linePath = pts.map((v, i) => `${i === 0 ? 'M' : 'L'} ${xs(i).toFixed(2)} ${ys(v).toFixed(2)}`).join(' ');
     const areaPath = linePath + ` L ${xs(N-1).toFixed(2)} ${H} L ${xs(0).toFixed(2)} ${H} Z`;
-
     const ns = 'http://www.w3.org/2000/svg';
-    const uid = 'sp-' + Math.random().toString(36).slice(2,7);
-
+    const uid = 'sp-' + Math.random().toString(36).slice(2, 7);
     const defs = document.createElementNS(ns, 'defs');
-
-    // area gradient
     const grad = document.createElementNS(ns, 'linearGradient');
-    grad.setAttribute('id', uid+'-g');
-    grad.setAttribute('x1','0'); grad.setAttribute('y1','0');
-    grad.setAttribute('x2','0'); grad.setAttribute('y2','1');
+    grad.setAttribute('id', uid + '-g');
+    grad.setAttribute('x1', '0'); grad.setAttribute('y1', '0');
+    grad.setAttribute('x2', '0'); grad.setAttribute('y2', '1');
     const s1 = document.createElementNS(ns, 'stop');
-    s1.setAttribute('offset','0%'); s1.setAttribute('stop-color', color); s1.setAttribute('stop-opacity','0.28');
+    s1.setAttribute('offset', '0%'); s1.setAttribute('stop-color', color); s1.setAttribute('stop-opacity', '0.28');
     const s2 = document.createElementNS(ns, 'stop');
-    s2.setAttribute('offset','100%'); s2.setAttribute('stop-color', color); s2.setAttribute('stop-opacity','0');
+    s2.setAttribute('offset', '100%'); s2.setAttribute('stop-color', color); s2.setAttribute('stop-opacity', '0');
     grad.appendChild(s1); grad.appendChild(s2);
-
-    // glow filter
     const filter = document.createElementNS(ns, 'filter');
-    filter.setAttribute('id', uid+'-f');
-    filter.setAttribute('x','-20%'); filter.setAttribute('y','-60%');
-    filter.setAttribute('width','140%'); filter.setAttribute('height','220%');
+    filter.setAttribute('id', uid + '-f');
+    filter.setAttribute('x', '-20%'); filter.setAttribute('y', '-60%');
+    filter.setAttribute('width', '140%'); filter.setAttribute('height', '220%');
     const blur = document.createElementNS(ns, 'feGaussianBlur');
-    blur.setAttribute('stdDeviation', '2.5');
-    blur.setAttribute('result', 'blur');
+    blur.setAttribute('stdDeviation', '2.5'); blur.setAttribute('result', 'blur');
     filter.appendChild(blur);
-
-    defs.appendChild(grad);
-    defs.appendChild(filter);
-    svg.appendChild(defs);
-
-    // area fill
+    defs.appendChild(grad); defs.appendChild(filter); svg.appendChild(defs);
     const area = document.createElementNS(ns, 'path');
-    area.setAttribute('d', areaPath);
-    area.setAttribute('fill', `url(#${uid}-g)`);
+    area.setAttribute('d', areaPath); area.setAttribute('fill', `url(#${uid}-g)`);
     svg.appendChild(area);
-
-    // glow line (blurred copy behind)
     const glow = document.createElementNS(ns, 'path');
-    glow.setAttribute('d', linePath);
-    glow.setAttribute('fill', 'none');
-    glow.setAttribute('stroke', color);
-    glow.setAttribute('stroke-width', '3');
-    glow.setAttribute('stroke-linejoin','round');
-    glow.setAttribute('stroke-linecap','round');
-    glow.setAttribute('opacity', '0.45');
-    glow.setAttribute('filter', `url(#${uid}-f)`);
+    glow.setAttribute('d', linePath); glow.setAttribute('fill', 'none');
+    glow.setAttribute('stroke', color); glow.setAttribute('stroke-width', '3');
+    glow.setAttribute('stroke-linejoin', 'round'); glow.setAttribute('stroke-linecap', 'round');
+    glow.setAttribute('opacity', '0.45'); glow.setAttribute('filter', `url(#${uid}-f)`);
     svg.appendChild(glow);
-
-    // sharp line on top
     const line = document.createElementNS(ns, 'path');
-    line.setAttribute('d', linePath);
-    line.setAttribute('fill', 'none');
-    line.setAttribute('stroke', color);
-    line.setAttribute('stroke-width', '1.8');
-    line.setAttribute('stroke-linejoin','round');
-    line.setAttribute('stroke-linecap','round');
+    line.setAttribute('d', linePath); line.setAttribute('fill', 'none');
+    line.setAttribute('stroke', color); line.setAttribute('stroke-width', '1.8');
+    line.setAttribute('stroke-linejoin', 'round'); line.setAttribute('stroke-linecap', 'round');
     svg.appendChild(line);
-
-    // wrap SVG in relative div so we can overlay the dot
-    const last = pts[N-1];
-    const xPct = (xs(N-1) / W * 100).toFixed(1);
+    const last = pts[N - 1];
+    const xPct = (xs(N - 1) / W * 100).toFixed(1);
     const yPct = (ys(last) / H * 100).toFixed(1);
-
     const wrapper = document.createElement('div');
     wrapper.className = 'spark-dot-wrap';
     svg.parentNode.insertBefore(wrapper, svg);
     wrapper.appendChild(svg);
-
     const dot = document.createElement('div');
     dot.className = 'spark-end-dot';
     dot.style.cssText += `left:${xPct}%; top:${yPct}%; background:${color}; box-shadow:0 0 7px 2px ${color};`;
     wrapper.appendChild(dot);
   }
 
-  // market breadth segments (placeholder: 8 up, 3 down, 1 flat)
-  (function(){
-    const data = [
-      'up','up','up','up','up','up','up','up',
-      'down','down','down','flat'
-    ];
-    const up   = data.filter(d => d === 'up').length;
-    const down = data.filter(d => d === 'down').length;
-    const flat = data.filter(d => d === 'flat').length;
+  function toggleGroup(headerEl) {
+    const group = headerEl.parentElement;
+    group.classList.toggle('open');
+    if (group.classList.contains('open')) {
+      group.querySelectorAll('.t-row.is-new').forEach(row => {
+        row.classList.remove('is-new');
+        void row.offsetWidth;
+        row.classList.add('is-new');
+      });
+    }
+  }
 
-    document.getElementById('breadth-detail').textContent = `${up} up · ${down} down · ${flat} flat`;
-    document.getElementById('breadth-up').textContent = up;
-    document.getElementById('breadth-total').textContent = ` / ${data.length}`;
+  function countUp(el, target, prefix) {
+    if (target === 0) return;
+    const DURATION = 700;
+    const start = performance.now();
+    const tick = now => {
+      const ease = 1 - Math.pow(1 - Math.min((now - start) / DURATION, 1), 3);
+      el.textContent = prefix + Math.round(target * ease);
+      if (now - start < DURATION) requestAnimationFrame(tick);
+      else el.textContent = prefix + target;
+    };
+    requestAnimationFrame(tick);
+  }
 
+  // ── Render breadth bar from signal data ──────────────────────
+  function renderBreadth(summary) {
+    const long = summary.long_count, short = summary.short_count, neutral = summary.neutral_count;
+    const total = long + short + neutral;
+    document.getElementById('breadth-detail').textContent = `${long} long · ${short} short · ${neutral} neutral`;
+    document.getElementById('breadth-up').textContent = long;
+    document.getElementById('breadth-total').textContent = ` / ${total}`;
     const container = document.getElementById('breadth-segs');
-    data.forEach((type, i) => {
+    container.innerHTML = '';
+    const types = [
+      ...Array(long).fill('up'),
+      ...Array(short).fill('down'),
+      ...Array(neutral).fill('flat'),
+    ];
+    types.forEach((type, i) => {
       const seg = document.createElement('div');
       seg.className = `breadth-seg ${type}`;
       seg.style.animationDelay = `${i * 40}ms`;
       container.appendChild(seg);
     });
-  })();
+  }
 
-  // count-up for +N numbers in gmeta
-  document.querySelectorAll('.gmeta .num').forEach(el => {
-    const raw = el.textContent.trim();
-    const m = raw.match(/([+\-]?)(\d+)/);
-    if (!m || parseInt(m[2]) === 0) return;
-    const prefix = m[1];
-    const target = parseInt(m[2]);
-    let cur = 0;
-    el.textContent = prefix + '0';
-    const step = Math.max(30, Math.round(700 / target));
-    const t = setInterval(() => {
-      cur++;
-      el.textContent = prefix + cur;
-      if (cur >= target) clearInterval(t);
-    }, step);
-  });
+  // ── Build one signal group section ───────────────────────────
+  function buildGroup(direction, signals, newCount) {
+    const dirLower = direction.toLowerCase();
+    const CSS = getComputedStyle(document.documentElement);
+    const colorMap = {
+      long:    { color: CSS.getPropertyValue('--long').trim(),    seed: 17, trend:  1 },
+      short:   { color: CSS.getPropertyValue('--short').trim(),   seed: 41, trend: -1 },
+      neutral: { color: CSS.getPropertyValue('--neutral').trim(), seed: 73, trend:  0 },
+    };
+    const { color, seed, trend } = colorMap[dirLower];
 
-  // mark rows with NEW pill as is-new for scan flash
-  document.querySelectorAll('.t-row').forEach(row => {
-    if (row.querySelector('.new-pill')) row.classList.add('is-new');
-  });
+    const numClass = newCount > 0 ? 'plus' : 'zero';
+    const numText  = newCount > 0 ? `+${newCount}` : '0';
 
-  // grid spotlight follows cursor
-  document.addEventListener('mousemove', e => {
-    document.documentElement.style.setProperty('--mx', e.clientX + 'px');
-    document.documentElement.style.setProperty('--my', e.clientY + 'px');
-  });
+    const section = document.createElement('section');
+    section.className = `group ${dirLower}${dirLower === 'long' ? ' open' : ''}`;
+    section.dataset.group = dirLower;
 
-  // market status
-  (function(){
-    const now = new Date();
-    const utcH = now.getUTCHours(), utcM = now.getUTCMinutes();
-    const mins = utcH * 60 + utcM;
-    const isWeekday = now.getUTCDay() >= 1 && now.getUTCDay() <= 5;
-    let label, color;
-    if (!isWeekday || mins < 570 || mins >= 1260)      { label = 'CLOSED';     color = 'var(--ink-faint)'; }
-    else if (mins >= 570 && mins < 810)                 { label = 'PRE-MARKET'; color = 'var(--neutral)'; }
-    else if (mins >= 810 && mins < 1200)                { label = 'OPEN';       color = 'var(--long)'; }
-    else                                                { label = 'AFTER-HRS';  color = 'var(--neutral)'; }
-    const el = document.getElementById('market-status');
-    if (el){ el.textContent = label; el.style.color = color; el.style.borderColor = color; }
-  })();
+    section.innerHTML = `
+      <header class="group-head" onclick="toggleGroup(this)">
+        <span class="caret">›</span>
+        <span class="gname">${direction}</span>
+        <span class="gcount"><b>${signals.length}</b>signals</span>
+        <div class="gmid">
+          <span class="gmove ${dirLower === 'long' ? 'up' : dirLower === 'short' ? 'down' : 'flat'}">
+            <span class="lbl">signals</span>${signals.length}
+          </span>
+          <svg class="sparkline" viewBox="0 0 220 72" preserveAspectRatio="none" data-spark="${dirLower}"></svg>
+        </div>
+        <div class="gmeta">
+          <span class="num ${numClass}">${numText}</span>
+          <span class="sub">new since last run</span>
+        </div>
+      </header>
+      <div class="group-body">
+        <div class="group-body-inner">
+          <div class="ticker-list"></div>
+        </div>
+      </div>`;
 
-  const CSS = getComputedStyle(document.documentElement);
-  const map = {
-    long:    { color: CSS.getPropertyValue('--long').trim(),    seed: 17, trend:  1 },
-    short:   { color: CSS.getPropertyValue('--short').trim(),   seed: 41, trend: -1 },
-    neutral: { color: CSS.getPropertyValue('--neutral').trim(), seed: 73, trend:  0 },
-  };
-  document.querySelectorAll('.sparkline').forEach(svg => {
-    const k = svg.dataset.spark;
-    if (map[k]) makeSpark(svg, map[k].color, map[k].seed, map[k].trend);
-  });
+    const list = section.querySelector('.ticker-list');
+    signals.forEach((sig, idx) => {
+      const price = sig.price_at_signal != null ? `$${sig.price_at_signal.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}` : '—';
+      const row = document.createElement('a');
+      row.className = 't-row' + (sig.is_new ? ' is-new' : '');
+      row.href = `/stock?ticker=${sig.ticker}`;
+      row.innerHTML = `
+        <span class="idx">${String(idx + 1).padStart(2, '0')}</span>
+        <span class="t-sym">${sig.ticker}${sig.is_new ? ' <span class="new-pill mono">NEW</span>' : ''}</span>
+        <span class="t-price">${price}</span>
+        <span class="t-reason">${sig.reasoning_short || '—'}</span>
+        <span class="t-change ${dirLower === 'long' ? 'up' : dirLower === 'short' ? 'down' : ''}">
+          ${sig.confidence_score != null ? (sig.confidence_score * 100).toFixed(0) + '% conf' : '—'}
+        </span>
+        <span class="t-arrow">→</span>`;
+      list.appendChild(row);
+    });
+
+    return { section, color, seed, trend };
+  }
+
+  // ── Main: fetch and render ───────────────────────────────────
+  async function loadDashboard() {
+    let data;
+    try {
+      const res = await fetch('/api/dashboard');
+      data = await res.json();
+    } catch (e) {
+      document.getElementById('signal-groups').innerHTML =
+        '<div style="padding:40px 28px;color:var(--ink-faint);font-family:\'JetBrains Mono\',monospace;font-size:13px;">Failed to load signals. Is the server running?</div>';
+      return;
+    }
+
+    // Last analysis timestamp
+    if (data.last_analyzed_at) {
+      const dt = new Date(data.last_analyzed_at + (data.last_analyzed_at.endsWith('Z') ? '' : 'Z'));
+      document.getElementById('last-date').textContent =
+        dt.toISOString().slice(0, 10);
+      document.getElementById('last-time').textContent =
+        dt.toISOString().slice(11, 19);
+    }
+
+    // Breadth bar
+    renderBreadth(data.summary);
+
+    // Signal groups
+    const container = document.getElementById('signal-groups');
+    container.innerHTML = '';
+    const groups = [
+      { dir: 'LONG',    signals: data.signals.filter(s => s.direction === 'LONG'),    newCount: data.summary.long_new },
+      { dir: 'SHORT',   signals: data.signals.filter(s => s.direction === 'SHORT'),   newCount: data.summary.short_new },
+      { dir: 'NEUTRAL', signals: data.signals.filter(s => s.direction === 'NEUTRAL'), newCount: data.summary.neutral_new },
+    ];
+
+    const sparks = [];
+    groups.forEach(({ dir, signals, newCount }) => {
+      if (signals.length === 0) return;
+      const { section, color, seed, trend } = buildGroup(dir, signals, newCount);
+      container.appendChild(section);
+      sparks.push({ section, color, seed, trend });
+    });
+
+    // Count-up animation for new-since-last-run numbers
+    container.querySelectorAll('.gmeta .num').forEach(el => {
+      const m = el.textContent.trim().match(/([+]?)(\d+)/);
+      if (m) countUp(el, parseInt(m[2]), m[1]);
+    });
+
+    // Sparklines
+    sparks.forEach(({ section, color, seed, trend }) => {
+      const svg = section.querySelector('.sparkline');
+      if (svg) makeSpark(svg, color, seed, trend);
+    });
+  }
+
+  loadDashboard();
 </script>
 
 </body>

@@ -17,15 +17,15 @@ class Position(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     ticker: Mapped[str] = mapped_column(String, nullable=False, index=True)
+    direction: Mapped[str] = mapped_column(String, nullable=False, default="LONG")
     entry_price: Mapped[float] = mapped_column(Numeric, nullable=False)
     quantity: Mapped[float] = mapped_column(Numeric, nullable=False)
     target_price: Mapped[Optional[float]] = mapped_column(Numeric)
     stop_loss: Mapped[Optional[float]] = mapped_column(Numeric)
-    opened_at: Mapped[Optional[datetime]] = mapped_column(
-        DateTime, default=func.now()
-    )
-    # Possible values: 'open', 'closed', 'partial'
-    status: Mapped[Optional[str]] = mapped_column(String, default="open")
+    opened_at: Mapped[Optional[datetime]] = mapped_column(DateTime, default=func.now())
+    status: Mapped[Optional[str]] = mapped_column(String, default="OPEN")
+    exit_price: Mapped[Optional[float]] = mapped_column(Numeric)
+    closed_at: Mapped[Optional[datetime]] = mapped_column(DateTime)
 
     def __repr__(self) -> str:
         return f"<Position {self.ticker} qty={self.quantity} entry={self.entry_price} status={self.status}>"
@@ -41,7 +41,6 @@ class TradeSignal(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     ticker: Mapped[str] = mapped_column(String, nullable=False, index=True)
-    # Possible values: 'LONG', 'SHORT', 'NEUTRAL'
     direction: Mapped[str] = mapped_column(String, nullable=False)
     confidence_score: Mapped[Optional[float]] = mapped_column(Numeric)
     pattern_name: Mapped[Optional[str]] = mapped_column(String)
